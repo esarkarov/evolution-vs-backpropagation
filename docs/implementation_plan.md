@@ -6,17 +6,17 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 
 ## Overview
 
-| Stage | Content | Target date | Status | Owner |
-| --- | --- | --- | --- | --- |
-| 0 | Repository setup | Dec 3 | In progress | |
-| 1 | Part A: implementation | Dec 4–5 | Implemented and reviewed | |
-| 2 | Tuning and freeze | Dec 6 | Plan approved | |
-| 3 | Part B: fair comparison | Dec 7 | Not started | |
-| 4 | Part C: 2-2-2 network | Dec 8–9 | Not started | |
-| 5 | Part D: step neurons | Dec 10 | Not started | |
-| 6 | Optional: neuron-aware crossover | Dec 11 | Only if on schedule | |
-| 7 | Report | Dec 11–13 | Not started | |
-| 8 | Final check and submission | Dec 14 | Not started | |
+| Stage | Content                          | Target date | Status                   | Owner |
+| ----- | -------------------------------- | ----------- | ------------------------ | ----- |
+| 0     | Repository setup                 | Dec 3       | In progress              |       |
+| 1     | Part A: implementation           | Dec 4–5     | Implemented and reviewed |       |
+| 2     | Tuning and freeze                | Dec 6       | Plan approved            |       |
+| 3     | Part B: fair comparison          | Dec 7       | Not started              |       |
+| 4     | Part C: 2-2-2 network            | Dec 8–9     | Not started              |       |
+| 5     | Part D: step neurons             | Dec 10      | Not started              |       |
+| 6     | Optional: neuron-aware crossover | Dec 11      | Only if on schedule      |       |
+| 7     | Report                           | Dec 11–13   | Not started              |       |
+| 8     | Final check and submission       | Dec 14      | Not started              |       |
 
 ## Rules for every stage
 
@@ -32,7 +32,7 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 
 ## Stage 0: Repository setup
 
-- [ ] Make the GitHub repository private and add group members
+- [x] Make the GitHub repository private and add group members
 - [x] Add the original starter files to `docs/starter/`
 - [x] Create `.venv` and run `pip install -r requirements.txt`
 - [x] Run `python check_solution.py` and commit the baseline
@@ -106,13 +106,13 @@ Skip this stage if the report has not started by December 11.
 
 ## Stage 7: Report (at most 6 pages plus appendix)
 
-| Section | Length |
-| --- | --- |
-| Methods, including settings, stopping rule and tuning | about 1 page |
-| Part B | about 1.5 pages |
-| Part C | about 1.5 pages |
-| Part D | about 1 page |
-| Conclusion: when evolution, and at what cost | about 0.5 page |
+| Section                                               | Length          |
+| ----------------------------------------------------- | --------------- |
+| Methods, including settings, stopping rule and tuning | about 1 page    |
+| Part B                                                | about 1.5 pages |
+| Part C                                                | about 1.5 pages |
+| Part D                                                | about 1 page    |
+| Conclusion: when evolution, and at what cost          | about 0.5 page  |
 
 - [ ] Each table and figure states the number of seeds
 - [ ] Each claim is backed by a number from our code
