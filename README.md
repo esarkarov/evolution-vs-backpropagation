@@ -113,7 +113,7 @@ Self-tests on made-up data:
 ```bat
 python experiments\stats.py selftest
 python experiments\timing.py selftest
-python experiments\figures.py selftest --out %TEMP%\part_b_figures
+python experiments\figures.py selftest --out "%TEMP%\part_b_figures"
 python experiments\test_eval.py selftest
 ```
 
