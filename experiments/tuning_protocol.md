@@ -194,3 +194,10 @@ A `freeze` stage was added. At commit `1ad0496` it logged 4 runs, bringing the l
 - `B00` and `E00` on seed 100, passed explicitly under the new defaults, were identical to their saved stage 0 runs.
 
 `results/tuning_summary.csv` was then deleted and regenerated from `results/tuning.csv` with `python experiments/tune.py report`, which trains nothing. It was byte-identical to the earlier file. `python check_solution.py` passed all checks with the new defaults.
+
+## Addendum, 2026-12-04: running without Git and never overwriting results
+
+Made after tuning and after the Part B runs. It changes no setting, seed, selection rule or result.
+
+- Without Git, `tune.py` verifies the project files, the checker and the data against the SHA-256 hashes of `part-a-frozen` stored in `experiments/common.py`, and logs the commit as `unavailable`. With Git, its checks are unchanged. The tuning runs themselves were made at the commits named above, before the new defaults; `tune.py` passes every setting explicitly.
+- Existing results are never overwritten. `tune.py report` refuses if `results/tuning_summary.csv` exists in the output folder, so reproduction uses a separate folder (`NEECAI_OUTPUT`, `NEECAI_SOURCE`). The commands are in `README.md`.

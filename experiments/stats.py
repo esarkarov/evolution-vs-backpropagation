@@ -205,6 +205,7 @@ def tables(result):
 
 def report():
     commit = part_b.guard()
+    common.refuse_existing(SUMMARY, COMPARISON, REPORT)
     runs = part_b.load_runs()
     result = analyse({m: [r["history"] for r in runs[m]] for m in part_b.METHODS})
     summary, comparison = tables(result)
@@ -212,7 +213,7 @@ def report():
     part_b.write_table(COMPARISON, comparison)
     run_commits = sorted({r["row"]["git_commit"] for m in part_b.METHODS for r in runs[m]})
     lines = describe(result) + ["", f"Runs made at commit {', '.join(run_commits)}; analysed at {commit}."]
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    common.write_new(REPORT, "\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

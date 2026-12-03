@@ -13,8 +13,8 @@ import numpy as np
 
 import tune
 
-TAG = "part-a-frozen"
-PINNED = ("project_mlp.py", "project_ea.py", "check_solution.py", "moons_splits.npz")
+TAG = common.FROZEN_TAG
+PINNED = tuple(common.FROZEN_SHA256)
 METHODS = ("bp", "ea")
 NAMES = {"bp": "Backpropagation", "ea": "EA"}
 SEEDS = range(30)
@@ -22,12 +22,17 @@ WEIGHT_KEYS = {"bp": ("Wih", "bh", "Who", "bo"), "ea": ("genome",)}
 STOPPING_KEYS = ("target_acc", "max_cost", "patience_cost", "min_delta")
 LOG = common.RESULTS / "part_b.csv"
 RUNS = common.RESULTS / "part_b"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_b.csv"
+SOURCE_RUNS = common.SOURCE_RESULTS / "part_b"
 LOG_COLUMNS = ["timestamp", "method", "seed", "status", "error", "settings", "success", "cost_to_target",
                "cost_spent", "history_rows", "best_valid_acc", "kept_train_rmse", "stop_reason",
                "longest_gap", "wall_time_s", "python_version", "numpy_version", "git_commit"]
 
 
 def check_frozen():
+    if not common.has_git():
+        common.check_hashes()
+        return
     changed = [name for name in PINNED
                if common.git("hash-object", f"--path={name}", name) != common.git("rev-parse", f"{TAG}:{name}")]
     if changed:
@@ -35,6 +40,8 @@ def check_frozen():
 
 
 def check_committed(*paths):
+    if not common.has_git():
+        return
     dirty = common.git("status", "--porcelain", "--", *paths)
     if dirty:
         sys.exit(f"commit these files before running:\n{dirty}")
@@ -43,7 +50,7 @@ def check_committed(*paths):
 def guard():
     check_frozen()
     check_committed("experiments", *PINNED)
-    return common.git("rev-parse", "HEAD")
+    return common.current_commit()
 
 
 def timestamp():
@@ -74,21 +81,21 @@ def read_rows(path):
         return [row for row in csv.DictReader(handle) if None not in row and None not in row.values()]
 
 
-def write_table(path, rows, mode="w"):
+def write_table(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open(mode, newline="", encoding="utf-8") as handle:
+    with path.open("x", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
 
-def run_path(method, seed):
-    return RUNS / f"{method}_seed{seed}.npz"
+def run_path(method, seed, runs=RUNS):
+    return runs / f"{method}_seed{seed}.npz"
 
 
-def completed():
+def completed(log=LOG):
     found = {}
-    for row in read_rows(LOG):
+    for row in read_rows(log):
         if row["status"] != "ok":
             continue
         key = (row["method"], int(row["seed"]))
@@ -123,6 +130,7 @@ def run_one(method, seed, commit):
             raise RuntimeError("the kept network does not have the accuracy recorded in the history")
         row["kept_train_rmse"] = float(kept_rmse)
         RUNS.mkdir(parents=True, exist_ok=True)
+        common.set_aside(run_path(method, seed))
         np.savez_compressed(run_path(method, seed), history=history, **weights, seed=seed,
                             settings=row["settings"], python_version=row["python_version"],
                             numpy_version=row["numpy_version"], git_commit=commit)
@@ -135,16 +143,16 @@ def run_one(method, seed, commit):
 
 
 def load_runs():
-    done = completed()
+    done = completed(SOURCE_LOG)
     missing = [(m, s) for m in METHODS for s in SEEDS if (m, s) not in done]
     if missing:
-        sys.exit(f"main runs are missing: {missing}")
+        sys.exit(f"main runs are missing from {SOURCE_LOG}: {missing}")
     runs = {}
     for method in METHODS:
         runs[method] = []
         for seed in SEEDS:
             row = done[method, seed]
-            with np.load(run_path(method, seed)) as data:
+            with np.load(run_path(method, seed, SOURCE_RUNS)) as data:
                 history = data["history"]
                 weights = {k: data[k] for k in WEIGHT_KEYS[method]}
             if len(history) != int(row["history_rows"]) or int(history[-1, 0]) != int(row["cost_spent"]):

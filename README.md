@@ -102,13 +102,25 @@ Limitations: validation accuracy is used both to stop and select and to define s
 
 Protocol: [experiments/part_b_protocol.md](experiments/part_b_protocol.md). Reports: [statistics](results/part_b_report.txt), [timing](results/part_b_timing_report.txt), [test set](results/part_b_test_report.txt). Figures: [figures/](figures/).
 
-## Regenerating Part B
+## Reproducing the results
 
-Windows (Command Prompt), from the repository root, with the virtual environment active. The results here were made with Python 3.15.2, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2.
+Windows (Command Prompt), from the project folder, with the virtual environment active. The results here were made with Python 3.15.2, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2.
 
-The scripts need a Git clone that contains the tag `part-a-frozen`. They refuse to run if the project files or data differ from that tag, or if `experiments/` or those files have uncommitted changes.
+**Git is not required.** The scripts also run from a plain zip:
 
-Self-tests on made-up data:
+- Without a `.git` folder or without Git, they verify `project_mlp.py`, `project_ea.py`, `check_solution.py` and `moons_splits.npz` against the SHA-256 hashes of `part-a-frozen` (line endings of `.py` files normalized) and record the commit as `unavailable`. Changes to `experiments/` cannot be detected.
+- With Git, they compare those files with the tag `part-a-frozen` and refuse to run if they or `experiments/` have uncommitted changes.
+
+**Existing results are never overwritten.** Reproduce into a separate folder outside the project, using two environment variables:
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `NEECAI_OUTPUT` | Folder that receives `results/` and `figures/` | the project folder |
+| `NEECAI_SOURCE` | Folder whose `results/` holds saved runs and logs to read | the output folder |
+
+Use a new or empty output folder each time. The variables stay set until you clear them or close the window.
+
+### Self-tests on made-up data
 
 ```bat
 python experiments\stats.py selftest
@@ -117,37 +129,48 @@ python experiments\figures.py selftest --out "%TEMP%\part_b_figures"
 python experiments\test_eval.py selftest
 ```
 
-Rebuild the statistics, timing summary and figures from the saved runs, without training. This overwrites the files:
+### Rebuild from the saved runs, without training
 
 ```bat
+set "NEECAI_SOURCE=."
+set "NEECAI_OUTPUT=..\neecai_rebuild"
+python experiments\tune.py report
 python experiments\stats.py
 python experiments\timing.py report
 python experiments\figures.py
+python experiments\test_eval.py
+set "NEECAI_SOURCE="
+set "NEECAI_OUTPUT="
 ```
 
-Full rerun from nothing. Use a separate clone, because the first two commands delete the saved runs and logs. `part_b.py` and `timing.py` skip work that is already logged.
+The last script evaluates the saved networks on the test set again, to reproduce the reported numbers. Leave it out if you do not need them.
+
+### Rerun everything from nothing
 
 ```bat
-del results\part_b.csv results\part_b_timing.csv
-rmdir /s /q results\part_b
+set "NEECAI_SOURCE="
+set "NEECAI_OUTPUT=..\neecai_rerun"
+python experiments\tune.py 0
+python experiments\tune.py 1
+python experiments\tune.py 2
+python experiments\tune.py repro
+python experiments\tune.py freeze
+python experiments\tune.py report
 python experiments\part_b.py
 python experiments\stats.py
 python experiments\timing.py
 python experiments\figures.py
-```
-
-**Timing depends on the machine and its load**, so wall times and the accepted rounds will differ. Run it on an idle, plugged-in computer. If interrupted, run `python experiments\timing.py` again.
-
-Test set, last. **`test_eval.py` refuses to run if any of its three output files exists.** It also refuses if anything is uncommitted or an earlier output is missing. To reproduce the numbers in the separate clone:
-
-```bat
-del results\part_b_test.csv results\part_b_test_summary.csv results\part_b_test_report.txt
-git add -A results figures
-git commit -m "Regenerate Part B"
 python experiments\test_eval.py
+set "NEECAI_OUTPUT="
 ```
 
-A reproduction must not lead to any change of setting, seed or selection.
+- Run the commands one at a time and stop if one reports an error.
+- `tune.py`, `part_b.py` and `timing.py` skip work already logged in the output folder, so an interrupted command can be run again.
+- **Timing depends on the machine and its load**, so wall times and the accepted rounds will differ. Run it on an idle, plugged-in computer.
+- **`test_eval.py` comes last and refuses to run if any of its three output files exists** in the output folder, or if an earlier output is missing there. With Git, it also refuses if anything is uncommitted.
+- Reproducing must not lead to any change of setting, seed or selection.
+
+On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).
 
 ## Repository layout
 

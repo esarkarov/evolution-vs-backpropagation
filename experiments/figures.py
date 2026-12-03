@@ -1,6 +1,7 @@
 import common
 
 import argparse
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -16,7 +17,7 @@ from matplotlib.patches import Patch
 import part_b
 import stats
 
-FIGURES = common.ROOT / "figures"
+FIGURES = common.OUTPUT / "figures"
 CHOSEN = common.RESULTS / "part_b_boundary_runs.csv"
 ECDF = "part_b_ecdf"
 SECONDARY = "part_b_ecdf_secondary"
@@ -173,12 +174,14 @@ def check_networks(runs, modules):
 
 def report():
     part_b.guard()
+    common.refuse_existing(CHOSEN, *(FIGURES / f"{name}.{suffix}" for name in (ECDF, SECONDARY, BOUNDARIES)
+                                     for suffix in ("pdf", "png")))
     runs, modules = part_b.load_runs(), common.load_project()
     check_networks(runs, modules)
     rows = draw(runs, modules, FIGURES, CHOSEN)
     for row in rows:
         print(f"{part_b.NAMES[row['method']]}: boundary of seed {row['seed']}, cost to target {row['cost_to_target']}")
-    print(f"figures written to {FIGURES.relative_to(common.ROOT)}")
+    print(f"figures written to {FIGURES}")
 
 
 def selftest(folder):
@@ -202,6 +205,8 @@ def selftest(folder):
     check(list(regions(np.array([(1, -1), (-1, 1), (1, 1), (-1, -1), (0, -1)]))) == [0, 1, 2, 2, 2],
           "regions follow the accuracy rule")
 
+    folder.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="made_up_", dir=folder))
     modules = common.load_project()
     mlp, ea = modules
     rng = np.random.default_rng(999)

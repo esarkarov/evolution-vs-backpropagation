@@ -19,6 +19,7 @@ WARMUP_SEED = 999
 BENCHMARK_SEED = 999
 BENCHMARK_CALLS = 6_000
 LOG = common.RESULTS / "part_b_timing.csv"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_b_timing.csv"
 PER_SEED = common.RESULTS / "part_b_timing_per_seed.csv"
 SUMMARY = common.RESULTS / "part_b_timing_summary.csv"
 REPORT = common.RESULTS / "part_b_timing_report.txt"
@@ -161,20 +162,21 @@ def describe(rows, state, summary):
     return lines
 
 
-def report(commit=None):
-    if commit is None:
-        part_b.guard()
-    rows = part_b.read_rows(LOG)
+def report(log=SOURCE_LOG):
+    part_b.guard()
+    common.refuse_existing(PER_SEED, SUMMARY, REPORT)
+    rows = part_b.read_rows(log)
     state, per_seed, summary = summarise(rows)
     part_b.write_table(PER_SEED, per_seed)
     part_b.write_table(SUMMARY, summary)
     lines = describe(rows, state, summary)
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    common.write_new(REPORT, "\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
 def run():
     commit = part_b.guard()
+    common.refuse_existing(PER_SEED, SUMMARY, REPORT)
     runs = part_b.load_runs()
     mlp, ea = common.load_project()
     functions = dict(bp=mlp.train, ea=ea.run_ea)
@@ -196,7 +198,7 @@ def run():
         return runs[method][seed]["history"]
 
     collect(LOG, benchmark, timed, expected, commit)
-    report(commit)
+    report(LOG)
 
 
 def selftest():

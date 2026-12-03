@@ -98,3 +98,19 @@ python experiments/test_eval.py
 | `timing.py` | `results/part_b_timing*.csv`, `results/part_b_timing_report.txt` |
 | `figures.py` | `figures/`, `results/part_b_boundary_runs.csv` |
 | `test_eval.py` | `results/part_b_test*.csv`, `results/part_b_test_report.txt` |
+
+## Addendum, 2026-12-04: running without Git and never overwriting results
+
+Made **after** the Part B main runs, statistics, timing, figures and test-set evaluation. It changes how the scripts are checked and where they write. **It changes no setting, seed, statistic or result.** The text above is unchanged; where it differs from this addendum about running the scripts, this addendum applies.
+
+The assignment asks for scripts that run as delivered, so they must work from a zip with no `.git` folder and no Git installed.
+
+- **Frozen files.** `experiments/common.py` stores the SHA-256 hashes of `project_mlp.py`, `project_ea.py`, `check_solution.py` and `moons_splits.npz` as they are at `part-a-frozen`. In the `.py` files, CRLF line endings are converted to LF before hashing.
+- **Without Git** (no `.git` folder, or Git not installed): the scripts, including `tune.py`, verify the four files against these hashes and log the commit as `unavailable`. The checks for uncommitted changes cannot be made, including the test script's check that everything is committed. Changes to `experiments/` are therefore not detected.
+- **With Git:** the earlier checks are unchanged.
+- **No overwriting.** A script that would write a result file that already exists refuses before writing. Run logs are only appended to, for runs not yet logged. A saved run file left behind without a log entry is renamed, not replaced.
+- **Folders.** `NEECAI_OUTPUT` sets the folder that receives `results/` and `figures/` (default: the project folder). `NEECAI_SOURCE` sets the folder whose `results/` holds the saved runs and logs to read when rebuilding (default: the output folder).
+- **Test set.** `test_eval.py` still refuses if its output exists in the output folder. Evaluating again in a separate folder is for reproducing the reported numbers only; nothing may be changed or selected in response.
+- **Self-test.** `figures.py selftest` now writes into a new subfolder of the folder given with `--out`.
+
+The commands to reproduce everything are in `README.md`.

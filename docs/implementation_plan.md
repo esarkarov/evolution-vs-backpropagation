@@ -10,7 +10,7 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 | ----- | -------------------------------- | ----------- | -------------------------------------------- | ----- |
 | 0     | Repository setup                 | Dec 3       | In progress                                  |       |
 | 1     | Part A: implementation           | Dec 4–5     | Implemented and reviewed                     |       |
-| 2     | Tuning and freeze                | Dec 6       | Plan approved                                |       |
+| 2     | Tuning and freeze                | Dec 6       | Done: tuned and frozen                       |       |
 | 3     | Part B: fair comparison          | Dec 7       | Experiments done, report section not written |       |
 | 4     | Part C: 2-2-2 network            | Dec 8–9     | Not started                                  |       |
 | 5     | Part D: step neurons             | Dec 10      | Not started                                  |       |

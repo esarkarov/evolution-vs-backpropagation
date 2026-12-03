@@ -49,12 +49,12 @@ def describe(summary, points):
 
 
 def report():
-    existing = [str(p.relative_to(common.ROOT)) for p in (OUTPUT, SUMMARY, REPORT) if p.exists()]
+    existing = [str(p) for p in (OUTPUT, SUMMARY, REPORT) if p.exists()]
     if existing:
         sys.exit(f"the test set has already been evaluated: {', '.join(existing)} exists")
     commit = part_b.guard()
     part_b.check_committed(".")
-    missing = [str(p.relative_to(common.ROOT)) for p in REQUIRED if not p.exists()]
+    missing = [str(p) for p in REQUIRED if not p.exists()]
     if missing:
         sys.exit(f"the test set comes last; these outputs are missing: {', '.join(missing)}")
     runs = part_b.load_runs()
@@ -63,11 +63,10 @@ def report():
         test = data["X_test"], data["y_test"]
     rows = evaluate(runs, modules, test)
     summary = summarise(rows)
-    part_b.write_table(OUTPUT, rows, mode="x")
-    part_b.write_table(SUMMARY, summary, mode="x")
+    part_b.write_table(OUTPUT, rows)
+    part_b.write_table(SUMMARY, summary)
     lines = describe(summary, len(test[1])) + [f"Evaluated at commit {commit}."]
-    with REPORT.open("x", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
+    common.write_new(REPORT, "\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
