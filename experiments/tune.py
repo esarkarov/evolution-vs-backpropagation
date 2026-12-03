@@ -67,6 +67,7 @@ LOG_COLUMNS = ["timestamp", "method", "stage", "config_id", "seed", "status", "e
                "python_version", "numpy_version", "git_commit"]
 LOG = common.RESULTS / "tuning.csv"
 SUMMARY = common.RESULTS / "tuning_summary.csv"
+SOURCE_LOG = common.SOURCE_RESULTS / "tuning.csv"
 RUNS = common.RESULTS / "tuning"
 PROTECTED = ("experiments", "project_mlp.py", "project_ea.py", "check_solution.py", "moons_splits.npz")
 
@@ -118,6 +119,7 @@ def run_one(task):
             weights, kept_rmse = dict(genome=model), ea.fitness(model, ea.train_set)
         row["kept_train_rmse"] = float(kept_rmse)
         row.update(common.analyse_history(history, step, **STOPPING))
+        common.set_aside(run_path(method, stage, config_id, seed))
         np.savez_compressed(run_path(method, stage, config_id, seed), history=history, **weights)
     except Exception:
         row["status"] = "error"
@@ -127,16 +129,16 @@ def run_one(task):
     return row
 
 
-def read_log():
-    if not LOG.exists():
+def read_log(log=LOG):
+    if not log.exists():
         return []
-    with LOG.open(newline="", encoding="utf-8") as handle:
+    with log.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
 
-def completed(stages):
+def completed(stages, log=LOG):
     found = {}
-    for row in read_log():
+    for row in read_log(log):
         if row["status"] != "ok" or row["stage"] not in stages:
             continue
         key = (row["method"], row["config_id"], int(row["seed"]))
@@ -150,16 +152,21 @@ def completed(stages):
 
 
 def execute(stage, wanted, workers, resume=True):
-    dirty = common.git("status", "--porcelain", "--", *PROTECTED)
-    if dirty:
-        sys.exit(f"commit these files before running:\n{dirty}")
-    commit = common.git("rev-parse", "HEAD")
+    if common.has_git():
+        dirty = common.git("status", "--porcelain", "--", *PROTECTED)
+        if dirty:
+            sys.exit(f"commit these files before running:\n{dirty}")
+    else:
+        common.check_hashes()
+    commit = common.current_commit()
     done = completed({stage}) if resume else {}
     tasks = [dict(method=m, stage=stage, config_id=c, seed=s, workers=workers, git_commit=commit)
              for m, c, s in wanted if (m, c, s) not in done]
     print(f"stage {stage}: {len(tasks)} runs to do, {len(wanted) - len(tasks)} already logged", flush=True)
     if not tasks:
         return
+    if not resume:
+        common.refuse_existing(*(run_path(t["method"], stage, t["config_id"], t["seed"]) for t in tasks))
     RUNS.mkdir(parents=True, exist_ok=True)
     new_file = not LOG.exists()
     errors = 0
@@ -302,7 +309,10 @@ def freeze(workers):
 
 
 def report(workers):
-    screen, final = completed({"0", "1"}), completed({"2"})
+    if not common.has_git():
+        common.check_hashes()
+    common.refuse_existing(SUMMARY)
+    screen, final = completed({"0", "1"}, SOURCE_LOG), completed({"2"}, SOURCE_LOG)
     output = []
     for method in CONFIGS:
         screening = rank(method, screen, CONFIGS[method], SCREEN_SEEDS)
@@ -333,17 +343,18 @@ def report(workers):
                  if CONFIGS[method][best][k] in (min(values), max(values))]
         print(f"{method}: winner {best}; at the edge of a search range: {', '.join(edges) if edges else 'none'}")
     columns = list(dict.fromkeys(k for row in output for k in row))
-    with SUMMARY.open("w", newline="", encoding="utf-8") as handle:
+    SUMMARY.parent.mkdir(parents=True, exist_ok=True)
+    with SUMMARY.open("x", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns, restval="")
         writer.writeheader()
         writer.writerows(output)
     print()
     for method in CONFIGS:
-        rows = [r for r in read_log() if r["method"] == method]
+        rows = [r for r in read_log(SOURCE_LOG) if r["method"] == method]
         print(f"{method}: {len(rows)} logged runs, {sum(r['status'] != 'ok' for r in rows)} errors, "
               f"{sum(int(r['cost_spent'] or 0) for r in rows)} cost units, "
               f"{sum(float(r['wall_time_s']) for r in rows):.0f} s summed wall time")
-    print(f"written: {SUMMARY.relative_to(common.ROOT)}")
+    print(f"written: {SUMMARY}")
 
 
 STAGES = {"0": stage0, "1": stage1, "2": stage2, "repro": repro, "freeze": freeze, "report": report}

@@ -1,0 +1,23 @@
+Part B wall-clock time (secondary measure), 30 seeds (0-29) per method.
+Per seed: median over 5 rounds. One process, one numerical library thread.
+Only the train/run_ea call is timed; it includes work that the cost unit does not count.
+
+Backpropagation: median 16.22 ms, interquartile range 12.86 to 19.24 ms, total 0.497 s for 516 cost units, 962.3 microseconds per cost unit
+EA: median 744.25 ms, interquartile range 487.26 to 1106.66 ms, total 46.668 s for 187,884 cost units, 248.4 microseconds per cost unit
+
+WARNING: fewer than 5 rounds met the condition of 1.2 x the best benchmark. The 5 rounds with the lowest benchmarks are used instead.
+Best benchmark 0.626 s (6,000 fitness calls); limit 0.751 s.
+  attempt 1, round 1: benchmarks 0.626 s, 1.075 s; used
+  attempt 2, round 2: benchmarks 1.187 s, 1.171 s; discarded, too slow
+  attempt 3, round 3: benchmarks 1.158 s, 0.784 s; discarded, too slow
+  attempt 4, round 4: benchmarks 0.700 s, 1.016 s; used
+  attempt 5, round 5: benchmarks 0.974 s, 1.332 s; discarded, too slow
+  attempt 6, round 6: benchmarks 1.270 s, 0.737 s; discarded, too slow
+  attempt 7, round 7: benchmarks 0.715 s, 0.692 s; used
+  attempt 8, round 8: benchmarks 0.793 s, 1.100 s; used
+  attempt 9, round 9: benchmarks 1.109 s, 0.978 s; discarded, too slow
+  attempt 10, round 10: benchmarks 0.963 s, 1.084 s; used
+Warm-up runs on seed 999, logged and excluded: 2.
+python_version: 3.15.2
+numpy_version: 2.5.5
+git_commit: 27a7ef82da517e19584fd1027b291ab018352268

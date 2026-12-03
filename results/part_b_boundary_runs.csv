@@ -1,0 +1,3 @@
+method,seed,seeds_chosen_from,successful,cost_to_target,train_accuracy,valid_accuracy
+bp,10,0-29,True,15,0.9983333333333333,1.0
+ea,6,0-29,True,3614,0.9933333333333333,0.99

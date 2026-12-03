@@ -1,0 +1,3 @@
+method,target,seeds,runs,successes,success_rate,ert,ert_ci_low,ert_ci_high,median,q1,q3,total_cost
+bp,0.99,0-29,30,30,1.0,17.2,15.0,19.5,16.5,12.0,21.0,516
+ea,0.99,0-29,30,30,1.0,6262.8,3398.4,10696.133333333333,3656.0,1962.0,5574.0,187884

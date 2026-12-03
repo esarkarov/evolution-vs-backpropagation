@@ -1,0 +1,21 @@
+Part B, target: validation accuracy >= 0.99, 30 seeds (0-29) per method.
+Cost unit: one pass over the training set. Failed runs have infinite cost to target.
+
+Backpropagation: success rate 30/30 (1.000)
+  ERT 17.2 (bootstrap 95% 15.0 to 19.5)
+  cost to target: median 16.5, interquartile range 12.0 to 21.0
+  total cost spent 516
+EA: success rate 30/30 (1.000)
+  ERT 6,262.8 (bootstrap 95% 3,398.4 to 10,696.1)
+  cost to target: median 3,656.0, interquartile range 1,962.0 to 5,574.0
+  total cost spent 187,884
+
+Mann-Whitney U (two-sided, normal approximation, tie and continuity corrections): U = 0, p = 2.8e-11; cross-checked against the PDF code.
+A12 = 1.000 = 1 - U/900: a random backpropagation run reaches the target more cheaply than a random EA run in 900 of 900 pairs (ties count half). Effect size: large (Lecture 5 thresholds).
+
+Headline: Backpropagation is 364.1 times cheaper than the EA by ERT (bootstrap 95% interval 195.1 to 634.9; success rates: backpropagation 30/30, EA 30/30).
+Secondary: ratio of median costs to target, EA over backpropagation: 221.6
+Hypothesis (backpropagation reaches the target more cheaply than the EA; p < 0.05 and A12 > 0.5): supported
+Bootstrap: 10,000 resamples per method, default_rng(100).
+
+Runs made at commit 5e8a052823c6a67e88504ec5573bf83a503cc522; analysed at 5e8a052823c6a67e88504ec5573bf83a503cc522.

@@ -1,0 +1,2 @@
+target,seeds_per_method,U,p,a12,effect,ert_ratio_ea_over_bp,ert_ratio_ci_low,ert_ratio_ci_high,median_ratio_ea_over_bp,resamples,bootstrap_seed,alpha,hypothesis_supported
+0.99,0-29,0.0,2.8074005074710786e-11,1.0,large,364.1162790697675,195.11816578483246,634.9490196078432,221.57575757575756,10000,100,0.05,True

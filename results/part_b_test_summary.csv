@@ -1,0 +1,3 @@
+method,seeds,networks,median_test_accuracy,min_test_accuracy
+bp,0-29,30,0.995,0.985
+ea,0-29,30,0.995,0.985

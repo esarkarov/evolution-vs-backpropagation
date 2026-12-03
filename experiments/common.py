@@ -9,13 +9,39 @@ if "numpy" in sys.modules and any(os.environ.get(name) != "1" for name in THREAD
 for name in THREAD_VARS:
     os.environ[name] = "1"
 
+import hashlib
+import shutil
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+
+
+def folder(variable, default):
+    path = Path(os.environ.get(variable) or default).resolve()
+    if os.environ.get(variable):
+        os.environ[variable] = str(path)
+    return path
+
+
+OUTPUT = folder("NEECAI_OUTPUT", ROOT)
+SOURCE = folder("NEECAI_SOURCE", OUTPUT)
+RESULTS = OUTPUT / "results"
+SOURCE_RESULTS = SOURCE / "results"
+
+FROZEN_TAG = "part-a-frozen"
+FROZEN_SHA256 = {
+    "project_mlp.py":
+        "6c66eb001636b532295b467fb2518f7bf8d8f0b22c02933d375fdc358d43f8df",
+    "project_ea.py":
+        "163a66b2a011184164efa8ed19e3fb103d8007484e2a9ae4b5853846b284a098",
+    "check_solution.py":
+        "3504137f494fbc93129ee42f97e3bb85f9e1fa792d16480ff7392bc057cd85be",
+    "moons_splits.npz":
+        "72c3d991a2609d226d0d150c3b0b6a756cf77e5b8d82fba6b9bd48c7c6d4eb1e",
+}
 
 
 def load_project():
@@ -35,6 +61,50 @@ def load_project():
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def has_git():
+    return (ROOT / ".git").exists() and shutil.which("git") is not None
+
+
+def current_commit():
+    return git("rev-parse", "HEAD") if has_git() else "unavailable"
+
+
+def sha256_of(path):
+    content = path.read_bytes()
+    if path.suffix == ".py":
+        content = content.replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
+def check_hashes(root=ROOT):
+    changed = [name for name, expected in FROZEN_SHA256.items()
+               if not (root / name).is_file() or sha256_of(root / name) != expected]
+    if changed:
+        sys.exit(f"these files differ from {FROZEN_TAG} (SHA-256): {', '.join(changed)}")
+
+
+def refuse_existing(*paths):
+    existing = [str(path) for path in paths if path.exists()]
+    if existing:
+        sys.exit("existing results are never overwritten; set NEECAI_OUTPUT to another folder. Found:\n  "
+                 + "\n  ".join(existing))
+
+
+def write_new(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def set_aside(path):
+    if not path.exists():
+        return
+    number = 1
+    while (target := path.with_name(f"{path.name}.unlogged{number}")).exists():
+        number += 1
+    path.rename(target)
 
 
 def analyse_history(history, step, target_acc, max_cost, patience_cost, min_delta):
