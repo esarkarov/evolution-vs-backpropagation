@@ -1,0 +1,3 @@
+method,seeds,rounds,median_seconds,q1_seconds,q3_seconds,total_seconds,total_cost,seconds_per_cost_unit,slow_round_condition_met
+bp,0-29,5,0.0162177,0.0128579,0.019237,0.4965311,516,0.0009622695736434108,False
+ea,0-29,5,0.74424815,0.4872617,1.1066595,46.6681381,187884,0.0002483880378318537,False
