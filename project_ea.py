@@ -88,7 +88,7 @@ def make_child(population, sigmas, scores, tournament_size, crossover_rate, alph
     return genome, sigma
 
 
-def run_ea(seed=0, *, pop_size=50, n_elites=2, tournament_size=3, crossover_rate=0.7, alpha=0.5,
+def run_ea(seed=0, *, pop_size=30, n_elites=2, tournament_size=5, crossover_rate=0.7, alpha=0.5,
            init_scale=1.0, sigma_init=0.3, sigma_min=0.01, target_acc=0.99,
            max_cost=150_000, patience_cost=30_000, min_delta=1e-4):
     """Evolve one network from a random population. Choose your own representation details and operators

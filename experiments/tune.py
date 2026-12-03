@@ -48,6 +48,7 @@ CONFIGS = {
     "ea": {f"E{i:02d}": dict(zip(EA_KEYS, row), **EA_FIXED) for i, row in enumerate(EA_TABLE)},
 }
 START = {"bp": "B00", "ea": "E00"}
+ADOPTED = {"bp": "B06", "ea": "E04"}
 EDGE_KEYS = {"bp": dict(zip(BP_KEYS[:2], BP_VALUES[:2])),
              "ea": {"pop_size": (30, 50, 100), "init_scale": (0.5, 1.0, 2.0),
                     "tournament_size": (2, 3, 5), "sigma_init": (0.1, 0.3, 1.0)}}
@@ -78,11 +79,14 @@ def settings_of(method, config_id):
     return {**CONFIGS[method][config_id], **STOPPING}
 
 
-def check_defaults(mlp, ea):
-    for method, function in (("bp", mlp.train), ("ea", ea.run_ea)):
-        defaults = {k: p.default for k, p in inspect.signature(function).parameters.items() if k != "seed"}
-        if defaults != settings_of(method, START[method]):
-            raise RuntimeError(f"{method}: the starting setting differs from the defaults {defaults}")
+def defaults_of(function):
+    return {k: p.default for k, p in inspect.signature(function).parameters.items() if k != "seed"}
+
+
+def check_explicit(method, function, settings):
+    unset = set(defaults_of(function)) ^ set(settings)
+    if unset:
+        raise RuntimeError(f"{method}: these settings are not passed explicitly or do not exist: {sorted(unset)}")
 
 
 def run_one(task):
@@ -96,13 +100,16 @@ def run_one(task):
         if seed < 100:
             raise ValueError("tuning seeds start at 100")
         mlp, ea = common.load_project()
-        check_defaults(mlp, ea)
-        module = mlp if method == "bp" else ea
+        module, function = (mlp, mlp.train) if method == "bp" else (ea, ea.run_ea)
+        check_explicit(method, function, settings)
+        from_defaults = stage == "freeze" and config_id == ADOPTED[method]
+        if from_defaults and defaults_of(function) != settings:
+            raise RuntimeError(f"{method}: the defaults differ from {config_id}: {defaults_of(function)}")
         row["hidn"] = module.HIDn
         if module.HIDn != 4:
             raise ValueError("tuning uses the 2-4-2 network")
         started = time.perf_counter()
-        model, history = (mlp.train if method == "bp" else ea.run_ea)(seed, **settings)
+        model, history = function(seed) if from_defaults else function(seed, **settings)
         row["wall_time_s"] = round(time.perf_counter() - started, 4)
         if method == "bp":
             step, weights, kept_rmse = 3, model, mlp.rmse(model, mlp.train_set)
@@ -142,12 +149,12 @@ def completed(stages):
     return found
 
 
-def execute(stage, wanted, workers):
+def execute(stage, wanted, workers, resume=True):
     dirty = common.git("status", "--porcelain", "--", *PROTECTED)
     if dirty:
         sys.exit(f"commit these files before running:\n{dirty}")
     commit = common.git("rev-parse", "HEAD")
-    done = completed({stage})
+    done = completed({stage}) if resume else {}
     tasks = [dict(method=m, stage=stage, config_id=c, seed=s, workers=workers, git_commit=commit)
              for m, c, s in wanted if (m, c, s) not in done]
     print(f"stage {stage}: {len(tasks)} runs to do, {len(wanted) - len(tasks)} already logged", flush=True)
@@ -262,19 +269,35 @@ def stage2(workers):
     execute("2", wanted, workers)
 
 
+def count_mismatches(stage, runs):
+    mismatches = 0
+    for method, config_id, seed, reference in runs:
+        paths = (run_path(method, s, config_id, seed) for s in (reference, stage))
+        with np.load(next(paths)) as first, np.load(next(paths)) as again:
+            same = set(first.files) == set(again.files) and all(
+                np.array_equal(first[k], again[k]) for k in first.files)
+        mismatches += not same
+        print(f"{stage} {method} {config_id} seed {seed} against stage {reference}: "
+              f"{'identical' if same else 'DIFFERENT'}")
+    return mismatches
+
+
 def repro(workers):
     seed = FINAL_SEEDS[0]
     chosen = {method: winner(method) for method in CONFIGS}
     execute("repro", [(m, c, seed) for m, c in chosen.items()], workers)
-    mismatches = 0
-    for method, config_id in chosen.items():
-        with np.load(run_path(method, "2", config_id, seed)) as first, \
-                np.load(run_path(method, "repro", config_id, seed)) as again:
-            same = set(first.files) == set(again.files) and all(
-                np.array_equal(first[k], again[k]) for k in first.files)
-        mismatches += not same
-        print(f"repro {method} {config_id} seed {seed}: {'identical' if same else 'DIFFERENT'}")
-    if mismatches:
+    if count_mismatches("repro", [(m, c, seed, "2") for m, c in chosen.items()]):
+        sys.exit(1)
+
+
+def freeze(workers):
+    for method, config_id in ADOPTED.items():
+        if winner(method) != config_id:
+            raise RuntimeError(f"{method}: the adopted setting {config_id} is not the logged winner")
+    runs = [(m, c, FINAL_SEEDS[0], "2") for m, c in ADOPTED.items()]
+    runs += [(m, c, SCREEN_SEEDS[0], "0") for m, c in START.items()]
+    execute("freeze", [run[:3] for run in runs], workers, resume=False)
+    if count_mismatches("freeze", runs):
         sys.exit(1)
 
 
@@ -323,7 +346,7 @@ def report(workers):
     print(f"written: {SUMMARY.relative_to(common.ROOT)}")
 
 
-STAGES = {"0": stage0, "1": stage1, "2": stage2, "repro": repro, "report": report}
+STAGES = {"0": stage0, "1": stage1, "2": stage2, "repro": repro, "freeze": freeze, "report": report}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
