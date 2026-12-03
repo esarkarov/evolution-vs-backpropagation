@@ -73,7 +73,7 @@ def gradients(P, X, T):
                 Who=H.T @ delta_o, bo=delta_o.sum(axis=0))
 
 
-def train(seed=0, *, lr=0.1, momentum=0.9, batch_size=32, target_acc=0.99,
+def train(seed=0, *, lr=0.3, momentum=0.9, batch_size=16, target_acc=0.99,
           max_cost=150_000, patience_cost=30_000, min_delta=1e-4):
     """Train one network from random weights. Choose your own optimiser settings (learning rate, batch size,
     momentum, epochs, stopping rule); use the VALIDATION set to stop and to choose which network to return.
