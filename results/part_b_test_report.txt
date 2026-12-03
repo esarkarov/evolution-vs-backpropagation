@@ -1,0 +1,4 @@
+Part B test set (200 points), used once. All 30 kept networks per method (seeds 0-29).
+Backpropagation: median test accuracy 0.9950, minimum 0.9850
+EA: median test accuracy 0.9950, minimum 0.9850
+Evaluated at commit e1f339d5dbd4436d257a2534e007f6d67f8db684.
