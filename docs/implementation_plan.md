@@ -6,17 +6,17 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 
 ## Overview
 
-| Stage | Content                          | Target date | Status                   | Owner |
-| ----- | -------------------------------- | ----------- | ------------------------ | ----- |
-| 0     | Repository setup                 | Dec 3       | In progress              |       |
-| 1     | Part A: implementation           | Dec 4–5     | Implemented and reviewed |       |
-| 2     | Tuning and freeze                | Dec 6       | Plan approved            |       |
-| 3     | Part B: fair comparison          | Dec 7       | Not started              |       |
-| 4     | Part C: 2-2-2 network            | Dec 8–9     | Not started              |       |
-| 5     | Part D: step neurons             | Dec 10      | Not started              |       |
-| 6     | Optional: neuron-aware crossover | Dec 11      | Only if on schedule      |       |
-| 7     | Report                           | Dec 11–13   | Not started              |       |
-| 8     | Final check and submission       | Dec 14      | Not started              |       |
+| Stage | Content                          | Target date | Status                                       | Owner |
+| ----- | -------------------------------- | ----------- | -------------------------------------------- | ----- |
+| 0     | Repository setup                 | Dec 3       | In progress                                  |       |
+| 1     | Part A: implementation           | Dec 4–5     | Implemented and reviewed                     |       |
+| 2     | Tuning and freeze                | Dec 6       | Plan approved                                |       |
+| 3     | Part B: fair comparison          | Dec 7       | Experiments done, report section not written |       |
+| 4     | Part C: 2-2-2 network            | Dec 8–9     | Not started                                  |       |
+| 5     | Part D: step neurons             | Dec 10      | Not started                                  |       |
+| 6     | Optional: neuron-aware crossover | Dec 11      | Only if on schedule                          |       |
+| 7     | Report                           | Dec 11–13   | Not started                                  |       |
+| 8     | Final check and submission       | Dec 14      | Not started                                  |       |
 
 ## Rules for every stage
 
@@ -65,16 +65,19 @@ Full protocol: `experiments/tuning_protocol.md`.
 
 ## Stage 3: Part B (2-4-2)
 
-- [ ] Write down hypotheses before running
-- [ ] Run 30 seeds (0–29) per method on one machine, with timing runs not competing for CPU
-- [ ] Per method: success rate, median and interquartile range of cost to target, ERT
-- [ ] Mann–Whitney U and A₁₂, with failed runs kept as infinite cost
-- [ ] Bootstrap intervals for ERT and the cost ratio
-- [ ] ECDF of cost to target (log cost axis)
-- [ ] Decision boundary of one network per method
-- [ ] Test accuracy of the 30 kept networks per method, once: median and minimum
-- [ ] Wall-clock time as a secondary measure
-- [ ] Conclusion sentence: how many times cheaper, with both success rates
+- [x] Write down hypotheses before running
+- [x] Run 30 seeds (0–29) per method on one machine
+- [ ] Timing runs not competing for CPU (not verified: only 1 of 10 rounds met the benchmark condition)
+- [x] Per method: success rate, median and interquartile range of cost to target, ERT
+- [x] Mann–Whitney U and A₁₂, with failed runs kept as infinite cost
+- [x] Bootstrap intervals for ERT and the cost ratio
+- [x] ECDF of cost to target (log cost axis)
+- [x] Decision boundary of one network per method
+- [x] Test accuracy of the 30 kept networks per method, once: median and minimum
+- [x] Wall-clock time as a secondary measure (reported with the slow-round warning)
+- [x] Conclusion sentence: how many times cheaper, with both success rates (in `results/part_b_report.txt`)
+- [ ] Write the Part B report section
+- [ ] Another member reviews the `part-b` branch
 
 Note for the report: backprop checks validation every 3 cost units, the EA every `pop_size − n_elites` units.
 
