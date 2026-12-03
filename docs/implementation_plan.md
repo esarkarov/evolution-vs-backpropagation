@@ -33,9 +33,9 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 ## Stage 0: Repository setup
 
 - [ ] Make the GitHub repository private and add group members
-- [ ] Add the original starter files to `docs/starter/`
-- [ ] Create `.venv` and run `pip install -r requirements.txt`
-- [ ] Run `python check_solution.py` and commit the baseline
+- [x] Add the original starter files to `docs/starter/`
+- [x] Create `.venv` and run `pip install -r requirements.txt`
+- [x] Run `python check_solution.py` and commit the baseline
 
 **Done when:** every member can clone the repository and pass the checker.
 
@@ -52,13 +52,13 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 
 Full protocol: `experiments/tuning_protocol.md`.
 
-- [ ] Commit the protocol and scripts before the first run
-- [ ] Pilot: starting settings, seeds 100–109; stop if a stop rule triggers
-- [ ] Screening: 18 settings per method, seeds 100–109
-- [ ] Final: starting setting plus 4 best others, seeds 110–139
-- [ ] Select each winner by lowest ERT
+- [x] Commit the protocol and scripts before the first run
+- [x] Pilot: starting settings, seeds 100–109; stop if a stop rule triggers
+- [x] Screening: 18 settings per method, seeds 100–109
+- [x] Final: starting setting plus 4 best others, seeds 110–139
+- [x] Select each winner by lowest ERT
 - [ ] Report the earlier sanity pilot and the EA's 18/324 grid coverage
-- [ ] Approve new defaults, rerun the checker, commit and tag the frozen version
+- [x] Approve new defaults, rerun the checker, commit and tag the frozen version
 - [ ] Review patience and budget for large populations before Part C
 
 **Done when:** settings, stopping rule and budget are written down and frozen.

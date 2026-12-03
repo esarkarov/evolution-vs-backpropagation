@@ -156,3 +156,41 @@ python experiments/tune.py 2
 python experiments/tune.py repro
 python experiments/tune.py report
 ```
+
+## Addendum, 2026-12-03: decision and freeze
+
+The text above is the protocol as committed before the first run. This addendum records what happened afterwards.
+
+### Runs
+
+Stages 0, 1, 2 and repro logged 662 runs on seeds 100-139 at commit `6328c96`, with Python 3.15.2 and NumPy 2.5.5, without execution errors. No pilot stop rule triggered. The pilot's cost ranges (backpropagation 18-45, EA 2,690-6,290) equal the externally reported ones. Both repro runs were identical to their stage 2 runs.
+
+### Decision
+
+The group adopted the winners of the pre-registered rule as the new defaults.
+
+| Method | Winner | Changed defaults | Final successes | ERT | Bootstrap 95% |
+| --- | --- | --- | --- | --- | --- |
+| Backpropagation | `B06` | `batch_size` 32 to 16, `lr` 0.1 to 0.3 | 30/30 | 19.0 | 16.1-22.4 |
+| EA | `E04` | `pop_size` 50 to 30, `tournament_size` 3 to 5 | 30/30 | 4,115.2 | 2,764.7-6,203.1 |
+
+No other default changed. The budget stays at 150,000 cost units and the patience at 30,000.
+
+### Limitations
+
+- **Range edges.** `B06` has the smallest batch size and the largest learning rate searched. `E04` has the smallest population and the largest tournament size searched. Better settings may lie outside either range. The group decided not to extend the search.
+- **Coverage.** The EA search covered 18 of 324 combinations (5.6%), against 18 of 18 for backpropagation.
+- **Close runners-up.** The intervals of `B06` and `B11` (ERT 21.3, 16.4-27.3) overlap heavily, as do those of `E04` and `E09` (ERT 4,173.2, 3,069.2-5,566.8). The rule selects a winner without showing that it is better than the runner-up.
+- **Gain over the starting setting.** The interval of `E04` overlaps that of `E00` (ERT 6,365.2, 4,709.2-8,394.0). The interval of `B06` lies below that of `B00` (ERT 60.3, 35.2-92.6).
+- **Budget.** The 4 failed runs among the 662 (`B12`, `E01`, `E12`, `E17`, one each) all ended at the budget cap. Patience ended none.
+
+### Change to the scripts after tuning
+
+The guard in `tune.py` that required the starting settings to equal the defaults was replaced. The script now requires every keyword setting of `train()` and `run_ea()` to be passed explicitly, so `B00`, `E00` and all other settings do not depend on the defaults. No setting, seed or selection rule changed.
+
+A `freeze` stage was added. At commit `1ad0496` it logged 4 runs, bringing the log to 666 rows:
+
+- `train(110)` and `run_ea(110)`, called with no settings, were identical in history and weights to the saved `B06` and `E04` stage 2 runs.
+- `B00` and `E00` on seed 100, passed explicitly under the new defaults, were identical to their saved stage 0 runs.
+
+`results/tuning_summary.csv` was then deleted and regenerated from `results/tuning.csv` with `python experiments/tune.py report`, which trains nothing. It was byte-identical to the earlier file. `python check_solution.py` passed all checks with the new defaults.
