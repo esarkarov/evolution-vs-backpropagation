@@ -1,0 +1,10 @@
+Straight-through estimator (bonus): learning rate tuning, step network 2-4-2, tuning seeds 100-109, 10 runs per learning rate, all other settings as in Part B. Only validation data is used.
+Rule fixed in advance: highest median best validation accuracy; ties go to the lower learning rate.
+
+  lr 0.03: median best validation accuracy 0.8600, minimum 0.855, maximum 0.880; reached target 0/10; stops: 10 patience, 0 budget
+  lr 0.1: median best validation accuracy 0.8550, minimum 0.855, maximum 0.885; reached target 0/10; stops: 10 patience, 0 budget
+  lr 0.3: median best validation accuracy 0.8625, minimum 0.860, maximum 0.880; reached target 0/10; stops: 10 patience, 0 budget
+
+Selected learning rate: 0.3 (the default)
+
+Tuned at commit d998655cb40925be2514957768132fd8c91c9cff.
