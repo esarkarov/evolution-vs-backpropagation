@@ -12,8 +12,8 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 | 1     | Part A: implementation           | Dec 4–5     | Implemented and reviewed                     |       |
 | 2     | Tuning and freeze                | Dec 6       | Done: tuned and frozen                       |       |
 | 3     | Part B: fair comparison          | Dec 7       | Experiments done, report section not written |       |
-| 4     | Part C: 2-2-2 network            | Dec 8–9     | Not started                                  |       |
-| 5     | Part D: step neurons             | Dec 10      | Not started                                  |       |
+| 4     | Part C: 2-2-2 network            | Dec 8–9     | Experiments done, report section not written |       |
+| 5     | Part D: step neurons             | Dec 10      | Experiments done, report section not written |       |
 | 6     | Optional: neuron-aware crossover | Dec 11      | Only if on schedule                          |       |
 | 7     | Report                           | Dec 11–13   | Not started                                  |       |
 | 8     | Final check and submission       | Dec 14      | Not started                                  |       |
@@ -94,13 +94,14 @@ Note for the report: backprop checks validation every 3 cost units, the EA every
 
 ## Stage 5: Part D (step neurons, H=4)
 
-- [ ] Copy to `project_mlp_step.py` and `project_ea_step.py`
-- [ ] Use the step function in the hidden layer and its true derivative in `gradients`
-- [ ] Explain why the finite-difference check is not meaningful
-- [ ] 20 seeds per method; validation and test accuracy
-- [ ] Record how far each weight group moves
-- [ ] Control: tanh network with a frozen hidden layer
-- [ ] Bonus: straight-through estimator on the same seeds
+- [x] Copy to `project_mlp_step.py` and `project_ea_step.py`
+- [x] Use the step function in the hidden layer and its true derivative in `gradients`
+- [x] Explain why the finite-difference check is not meaningful (`results/part_d_checks.txt`)
+- [x] 20 seeds per method; validation and test accuracy (test set evaluated once)
+- [x] Record how far each weight group moves
+- [x] Control: tanh network with a frozen hidden layer
+- [x] Bonus: straight-through estimator on the same seeds (learning rate tuned on seeds 100–109; chose the default)
+- [ ] Write the Part D report section
 
 ## Stage 6: Optional extension
 

@@ -12,7 +12,7 @@ We train the same small 2-H-2 tanh network on `make_moons` in two ways, with bac
 | Tuning | Settings search on seeds 100+ | Done |
 | B | Fair comparison, 30 seeds per method | Experiments done; report section not written |
 | C | Harder 2-2-2 network | Experiments done; report section not written |
-| D | Step neurons in the hidden layer | Not run yet |
+| D | Step neurons in the hidden layer (2-4-2) | Experiments and test set done; report section not written |
 | Report | PDF, at most 6 pages plus appendix | Not written yet |
 
 Details and task owners: [docs/implementation_plan.md](docs/implementation_plan.md).
@@ -134,6 +134,49 @@ Limitations: population 200 and 1000 often ended on the budget (20 and 9 of 30 r
 
 Protocol: [experiments/part_c_protocol.md](experiments/part_c_protocol.md). Reports: [statistics](results/part_c_report.txt), [stuck run](results/part_c_stuck_report.txt), [pilot](results/part_c_pilot_report.txt). Figures: `figures/part_c_*`.
 
+## Part D results
+
+2-4-2 network with a step in the hidden layer (`step(z) = 1 if z > 0 else -1`), Part B settings (tuned on tanh, not retuned), 20 seeds (0–19) per method, target validation accuracy ≥ 0.99, budget 150,000, patience 30,000. Copies `project_mlp_step.py` and `project_ea_step.py` change only the hidden activation (and, in the backpropagation copy, use its true derivative, which is 0). The originals are unchanged.
+
+| Method | Success rate (exact 95%) | ERT (bootstrap 95%) | Validation accuracy, median / min | Test accuracy, median / min (200 points) |
+| --- | --- | --- | --- | --- |
+| Backpropagation, step, true derivative | 0/20 (0.00–0.17) | not defined | 0.827 / 0.670 | 0.875 / 0.745 |
+| EA, step | 13/20 (0.41–0.85) | 32,149 (12,952–71,401) | 0.990 / 0.895 | 0.995 / 0.915 |
+| Backpropagation, tanh, hidden layer frozen (diagnostic) | 0/20 (0.00–0.17) | not defined | 0.923 / 0.885 | 0.955 / 0.910 |
+| Backpropagation, step, straight-through (bonus) | 0/20 (0.00–0.17) | not defined | 0.865 / 0.855 | 0.888 / 0.875 |
+| Reference: Part B backpropagation, tanh (not rerun) | 20/20 (0.83–1.00) | 17.4 (14.4–20.6) | 0.995 / 0.990 | 0.995 / 0.985 |
+| Reference: Part B EA, tanh (not rerun) | 20/20 (0.83–1.00) | 3,694 (2,997–4,447) | 0.990 / 0.990 | 0.995 / 0.985 |
+
+The test set was evaluated once, on the 20 kept networks per method, after all results were committed. The tanh reference rows quote Part B's saved test accuracies for seeds 0–19 (`results/part_d_test_reference.txt`); they were not evaluated again. In every row the kept network is the one with the best validation accuracy.
+
+**Which weights change:** backpropagation with the true derivative changes only `Who` and `bo`; `Wih` and `bh` stay exactly at their initial values (verified in all 20 seeds, also for the frozen control). The EA can change all 22 weights. Median L2 movement from the start (seeds changed of 20; the EA start is the nearest member of the initial population, a proxy and not ancestry):
+
+| Method | `Wih` | `bh` | `Who` | `bo` |
+| --- | --- | --- | --- | --- |
+| Backpropagation, step | 0 (0/20) | 0 (0/20) | 7.88 (20/20) | 1.91 (20/20) |
+| EA, step (proxy) | 3.20 (20/20) | 2.31 (20/20) | 4.16 (20/20) | 1.02 (20/20) |
+| Backpropagation, tanh, frozen | 0 (0/20) | 0 (0/20) | 170.9 (20/20) | 2.00 (20/20) |
+| Backpropagation, step, straight-through | 97.2 (20/20) | 6.27 (20/20) | 6.72 (20/20) | 1.53 (20/20) |
+
+**Finite-difference check:** the loss is piecewise constant in `Wih` and `bh`, so central differences there are 0 (0 of 12 parameters nonzero for seeds 0–4), which matches the zero gradient but carries no information. At a constructed threshold crossing the difference is 1.9e2, 1.9e4 and 1.9e6 for steps 1e-3, 1e-5 and 1e-7, growing as 1/step. The output-layer check (`Who`, `bo`) is valid, with a largest difference of 2.4e-10 (`results/part_d_checks.txt`).
+
+**Hypotheses** (written before the runs; `experiments/part_d_protocol.md`; seeds 0–19):
+
+| # | Hypothesis | Verdict |
+| --- | --- | --- |
+| D-H1 | Step backpropagation succeeds in fewer than 20 of 20 runs, while Part B tanh backpropagation succeeds in 20 of 20 | Held (0/20 against 20/20) |
+| D-H2 | The frozen-hidden tanh control has a higher median kept validation accuracy than step backpropagation | Held (0.923 against 0.827) |
+| D-H3 | The step EA changes all four weight groups in all 20 seeds and has a higher median validation accuracy than step backpropagation | Held (20/20 in every group; 0.990 against 0.827) |
+| D-H4 (bonus, exploratory) | Straight-through changes `Wih` and `bh` in all 20 seeds and has a higher median validation accuracy than step backpropagation | Held (20/20; 0.865 against 0.827) |
+
+Verified properties, not hypotheses: step backpropagation and the frozen control leave `Wih` and `bh` exactly unchanged and change `Who` and `bo` in all 20 seeds.
+
+**Straight-through learning rate (bonus):** tuned over 0.03, 0.1 and 0.3 on seeds 100–109 (highest median best validation accuracy, ties to the lower rate). It chose 0.3, the default, so the default and tuned runs on seeds 0–19 are identical in every run and count as one set.
+
+Limitations: validation accuracy is used to stop, select and define success; the settings come from tanh 2-4-2 and were not retuned for step networks, so the comparison measures these settings, not each method's best case (only the straight-through learning rate was tuned, over three values); the EA movement is a proxy; 20 seeds give wide intervals (EA 13/20 has an exact interval of 0.41–0.85); the frozen control differs from step backpropagation in the hidden features (tanh against step) as well as in the output weights, so it isolates the effect of the nonlinearity only roughly; the test accuracy of the step EA on 200 points has a resolution of 0.005.
+
+Protocol: [experiments/part_d_protocol.md](experiments/part_d_protocol.md). Reports: [statistics](results/part_d_report.txt), [gradient checks](results/part_d_checks.txt), [test set](results/part_d_test_report.txt), [tanh test reference](results/part_d_test_reference.txt), [straight-through tuning](results/part_d_ste_tuning_report.txt). Figures: `figures/part_d_*`.
+
 ## Reproducing the results
 
 Windows (Command Prompt), from the project folder, with the virtual environment active. The results here were made with Python 3.15.2, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2.
@@ -224,6 +267,37 @@ set "NEECAI_OUTPUT="
 - `part_c.py main` needs the finished pilot and its report, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run. The 420 runs take a long time, and about 32 MB of run files are written.
 - Part C reports no wall time, so parallel runs are fine.
 
+### Rerun Part D
+
+Part D runs in its own process. It reads only code and data. The two copies `project_mlp_step.py` and `project_ea_step.py` are checked by SHA-256 and against the original files (tag `part-d-copies-frozen` with Git). Use a new output folder.
+
+```bat
+set "NEECAI_SOURCE="
+set "NEECAI_OUTPUT=..\neecai_rerun_d"
+python experiments\part_d.py selftest
+python experiments\part_d_stats.py selftest
+python experiments\part_d_movement.py selftest
+python experiments\part_d_checks.py selftest
+python experiments\part_d_figures.py selftest --out ..\neecai_selftest_d
+python experiments\part_d_ste_tuning.py selftest
+python experiments\part_d_test.py selftest
+python experiments\part_d.py pilot
+python experiments\part_d_ste_tuning.py
+python experiments\part_d.py main
+python experiments\part_d_stats.py
+python experiments\part_d_checks.py
+python experiments\part_d_movement.py
+python experiments\part_d_figures.py
+python experiments\part_d_test.py
+python experiments\part_d_test_reference.py
+set "NEECAI_OUTPUT="
+```
+
+- `part_d.py main` needs the finished pilot and the straight-through tuning summary, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run.
+- `part_d_stats.py`, `part_d_checks.py`, `part_d_movement.py` and `part_d_figures.py` read the Part B runs for the tanh reference rows; set `NEECAI_SOURCE` to a folder holding them if the output folder does not.
+- **`part_d_test.py` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `part_d_test_reference.py` only quotes Part B's saved test accuracies and needs `results/part_b_test.csv` in the source folder.
+- Reproducing must not lead to any change of setting, seed or selection.
+
 On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).
 
 ## Repository layout
@@ -232,6 +306,7 @@ On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (
 | --- | --- |
 | `project_mlp.py` | Backpropagation: `gradients()`, `train()` |
 | `project_ea.py` | EA: `run_ea()` and its operators |
+| `project_mlp_step.py`, `project_ea_step.py` | Part D copies with a step in the hidden layer |
 | `check_solution.py` | Provided self-check |
 | `moons_splits.npz` | Provided data: 600 train, 200 validation, 200 test |
 | `experiments/` | Protocols and experiment scripts |
