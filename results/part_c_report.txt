@@ -1,0 +1,39 @@
+Part C: 2-2-2 network, Part B settings, target validation accuracy >= 0.99.
+Single runs and EA populations: 30 seeds (0-29) each. Restarts: 30 groups of 10 runs (seeds 1000-1299). Population 30 is the main EA run.
+Intervals: exact (Clopper-Pearson) 95% for success rates; bootstrap 95% for ERT (10,000 resamples, default_rng(100)). Failures cost their full spend.
+
+Backpropagation, single run: success 3/30 (0.100, exact 95% 0.021-0.265)
+  ERT 306,708.0 (bootstrap 95% 117,786.4 to not reached); cost to target: median not reached, interquartile range not reached to not reached; total 920,124
+EA, population 30: success 6/30 (0.200, exact 95% 0.077-0.386)
+  ERT 544,530.7 (bootstrap 95% 255,548.7 to 1,894,874.0); cost to target: median not reached, interquartile range not reached to not reached; total 3,267,184
+EA, population 200: success 7/30 (0.233, exact 95% 0.099-0.423)
+  ERT 503,041.7 (bootstrap 95% 244,238.0 to 1,357,046.0); cost to target: median not reached, interquartile range not reached to not reached; total 3,521,292
+EA, population 1000: success 20/30 (0.667, exact 95% 0.472-0.827)
+  ERT 162,277.8 (bootstrap 95% 117,646.6 to 240,255.9); cost to target: median 97,806.0, interquartile range 79,842.0 to not reached; total 3,245,556
+Backpropagation, 10 restarts (all 10 run): success 28/30 (0.933, exact 95% 0.779-0.992)
+  ERT 306,529.0 (bootstrap 95% 272,893.4 to 354,802.1); group total cost: median 282,477.0, interquartile range 253,773.0 to 311,145.0; total 8,582,811
+Backpropagation, 10 restarts (stop at first success): success 28/30 (0.933, exact 95% 0.779-0.992)
+  ERT 127,399.1 (bootstrap 95% 79,212.6 to 186,483.5); cost to target: median 63,778.5, interquartile range 31,752.0 to 189,303.0; total 3,567,174
+
+ERT ratios, EA over restarts (above 1: restarts cheaper); bootstrap 95% interval:
+  EA, population 200 / Backpropagation, 10 restarts (all 10 run): 1.64 (0.81 to 4.67)
+  EA, population 1000 / Backpropagation, 10 restarts (all 10 run): 0.53 (0.37 to 0.81)
+  EA, population 200 / Backpropagation, 10 restarts (stop at first success): 3.95 (1.78 to 12.49)
+  EA, population 1000 / Backpropagation, 10 restarts (stop at first success): 1.27 (0.76 to 2.39)
+
+Stops and steps:
+  Backpropagation, single run: stops {'target': 3, 'patience': 27, 'budget': 0}; median 10390.5 epochs at the stop
+  EA, population 30: stops {'target': 6, 'patience': 12, 'budget': 12}; median 4863 generations at the stop
+  EA, population 200: stops {'target': 7, 'patience': 3, 'budget': 20}; median 756 generations at the stop
+  EA, population 1000: stops {'target': 20, 'patience': 1, 'budget': 9}; median 97 generations at the stop
+  All 300 restart runs (seeds 1000-1299): 58 reached the target (0.193, exact 95% 0.150-0.243); stops {'target': 58, 'patience': 242, 'budget': 0}
+
+Hypotheses (H6 is in the stuck-run report):
+  H1: single-run backpropagation succeeds in fewer than 30 of 30 runs: held
+  H2: EA success rate at population 30 is at least backpropagation's: held
+  H3: EA success rate rises with population (non-decreasing, and 1000 above 30) while ERT does not fall monotonically: not held
+  H4: 10 restarts succeed in a larger share of groups than the single-run success rate: held
+  H5: backpropagation with restarts (all 10 run) has a lower ERT than every EA population: not held
+
+Cost to target recomputed from 420 saved full histories and equal to the log.
+Runs made at commit 2cc3b553d02ee2aba70e6a017f851f47a145f745; analysed at 2cc3b553d02ee2aba70e6a017f851f47a145f745.

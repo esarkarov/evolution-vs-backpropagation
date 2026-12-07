@@ -1,0 +1,28 @@
+Stuck run: backpropagation, 2-2-2 network, seed 0 (official seeds 0-29), chosen by the lower median kept validation accuracy among 27 failed runs (ties: lowest seed).
+Kept validation accuracy 0.905, stop reason patience, cost spent 32,385, 10795 epochs. Analysis is of the network the run returns, on the full training set, with the loss mean((O - T)^2).
+Kept validation accuracy of all failed runs in seeds 0-29: 0: 0.905, 1: 0.905, 2: 0.905, 3: 0.905, 4: 0.985, 5: 0.905, 6: 0.980, 7: 0.890, 8: 0.905, 9: 0.905, 10: 0.905, 11: 0.905, 12: 0.985, 14: 0.905, 15: 0.905, 16: 0.905, 18: 0.905, 19: 0.905, 21: 0.905, 22: 0.905, 23: 0.905, 24: 0.905, 25: 0.905, 26: 0.905, 27: 0.890, 28: 0.890, 29: 0.905
+
+Training loss 0.356777 (RMSE 0.597308); gradient norm 3.201e-02.
+Saturation on the training set (mean |a|, share above 0.95, mean 1 - a^2):
+  hidden unit 1: 0.988, 0.977, 0.016
+  hidden unit 2: 0.987, 0.967, 0.019
+  output unit 1: 0.835, 0.323, 0.285
+  output unit 2: 0.818, 0.318, 0.311
+Hidden boundaries w1*x1 + w2*x2 + b = 0:
+  unit 1: 17.5951*x1 + -21.0276*x2 + 13.0005 = 0
+  unit 2: -0.6554*x1 + 68.9515*x2 + -28.1154 = 0
+  acute angle between the two boundary lines 39.4 degrees; correlation of the two hidden activations -0.571
+
+Hessian of the training loss (central differences of gradients(), 12 parameters), steps 0.0001, 1e-05, 1e-06:
+  eigenvalues at step 1e-05: -5.395e-02, -1.796e-02, -2.816e-05, -7.197e-07, -6.309e-07, 8.003e-07, 1.281e-06, 6.898e-04, 1.102e-02, 3.065e-02, 3.401e-01, 3.569e-01
+  negative (< -1e-06): 3, near zero (|value| <= 1e-06): 3, positive: 6; largest difference between steps 6.67e-09; largest asymmetry 8.34e-09
+
+Loss along the straight line to each of 3 solved networks (seeds 13, 17, 20), each with its 8 equivalent versions (hidden-unit order and signs):
+  solved seed 13: 0 of 8 lines without a barrier; smallest barrier 1.482e-01 (swapped, signs -+); largest 2.906e+00
+  solved seed 17: 0 of 8 lines without a barrier; smallest barrier 1.673e-01 (kept order, signs +-); largest 2.933e+00
+  solved seed 20: 0 of 8 lines without a barrier; smallest barrier 9.928e-02 (kept order, signs --); largest 2.884e+00
+
+H6 (exploratory): boundaries within 15 degrees of parallel: no; a barrier above 1e-06 on all 24 lines: yes; H6 not held.
+Caveats: a barrier on a straight line does not prove that no downhill path exists; a line without a barrier would show that the point is not a local minimum. The Hessian describes curvature at this one point, which is not an exact critical point; eigenvalues near zero leave the second-order test inconclusive. The lines depend on which solved networks are used.
+
+Analysed at commit 2cc3b553d02ee2aba70e6a017f851f47a145f745.
