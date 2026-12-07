@@ -111,3 +111,12 @@ python experiments/part_c_stats.py
 python experiments/part_c_stuck.py
 python experiments/part_c_figures.py
 ```
+
+## Addendum, 2026-12-07: pilot outcome
+
+The pilot ran before any official run (20 runs, tuning seeds 100-104, 2-2-2 network, Part B settings; `results/part_c_pilot_report.txt`). It changes no setting, seed, definition or hypothesis.
+
+- **Population-1000 check:** 0 of 5 runs hit the budget cap while the best validation accuracy rose within the last 30,000 units, so it did not trigger. Option A stands: 150,000 and 30,000 for all three population sizes.
+- **Stop reasons in the pilot:** backpropagation 2 target and 3 patience; EA population 30: 3 patience and 2 budget; population 200: 1 target and 4 budget; population 1000: 4 target and 1 budget. Patience rarely ended the larger populations, so a failure at 200 or 1000 means "not reached within about 757 or 150 generations".
+- **Storage:** the projected size of the saved official runs with full histories is 22 MB, under the 50 MB limit, so `RESTART_HISTORY_STEP` stays 1 and all histories are saved in full.
+- **Plumbing:** one rerun per configuration was identical to the saved run in history and weights.
