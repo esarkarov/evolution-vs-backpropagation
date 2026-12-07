@@ -48,7 +48,7 @@ def movement_rows(config, seed, weights, module):
 
 def summarise(rows):
     summary = []
-    for config in part_d.CONFIGS:
+    for config in part_d.REPORTED:
         for group in GROUPS:
             chosen = [r for r in rows if r["config"] == config and r["group"] == group]
             if not chosen:
@@ -77,7 +77,7 @@ def report():
     common.refuse_existing(MOVEMENT, SUMMARY)
     part_d.guard()
     modules = part_d.load_part_d()
-    rows = collect(modules, part_d.CONFIGS, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
+    rows = collect(modules, part_d.REPORTED, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
     summary = summarise(rows)
     part_b.write_table(MOVEMENT, rows)
     part_b.write_table(SUMMARY, summary)

@@ -13,7 +13,7 @@ import stats
 
 RUNS = 20
 TARGET = 0.99
-ENTRIES = ("bp_step", "ea_step", "bp_frozen", "bp_ste", "bp_ste_tuned", "tanh_bp", "tanh_ea")
+ENTRIES = ("bp_step", "ea_step", "bp_frozen", "bp_ste", "tanh_bp", "tanh_ea")
 LABELS = {**part_d.LABELS, "tanh_bp": "Reference: Part B backpropagation, tanh (seeds 0-19 of the saved runs)",
           "tanh_ea": "Reference: Part B EA, tanh (seeds 0-19 of the saved runs)"}
 SUMMARY = common.RESULTS / "part_d_summary.csv"
@@ -115,9 +115,10 @@ def describe(table, movement, verified, verdicts, tuned_lr=None):
              "Intervals: exact (Clopper-Pearson) 95% for success rates; bootstrap 95% for ERT (10,000 resamples, "
              "default_rng(100)); failures cost their full spend. ERT is not defined when no run succeeds."]
     if tuned_lr is not None:
-        lines.append(f"Straight-through, default learning rate {part_d.DEFAULT_STE_LR} and tuned learning rate {tuned_lr} (selected on "
-                     "seeds 100-109 by highest median best validation accuracy, ties to the lower rate): both are bonus rows "
-                     "on seeds 0-19; only the default row enters D-H4.")
+        lines.append(f"Straight-through (bonus): the learning rate tuned on seeds 100-109 (highest median best validation accuracy, "
+                     f"ties to the lower rate) is {tuned_lr}, equal to the default {part_d.DEFAULT_STE_LR}. The default and tuned runs on "
+                     "seeds 0-19 were compared run by run and are identical (history, weights and every logged field), so they are "
+                     "one set of runs and one row.")
     lines.append("")
     for name in ENTRIES:
         t = table[name]
@@ -164,9 +165,10 @@ def report():
     common.refuse_existing(SUMMARY, REPORT)
     commit = part_d.guard()
     rows = load_rows()
+    part_d.require_identical_ste(rows, part_d.SOURCE_RUNS)
     check_histories(rows)
     modules = part_d.load_part_d()
-    movement_rows = part_d_movement.collect(modules, part_d.CONFIGS, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
+    movement_rows = part_d_movement.collect(modules, part_d.REPORTED, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
     table, movement, verified, verdicts = analyse(rows, movement_rows)
     if not verified["bp_step"]:
         print("WARNING: property P1 is not verified; stop and investigate before using any number", file=sys.stderr)
@@ -211,7 +213,6 @@ def selftest():
 
     table = {n: entry_stats(made_up_rows(n, a)) for n, a in (("bp_step", [0.9] * 20), ("ea_step", [0.93] * 20),
                                                               ("bp_frozen", [0.92] * 20), ("bp_ste", [0.91] * 20),
-                                                              ("bp_ste_tuned", [0.93] * 20),
                                                               ("tanh_bp", [0.995] * 20), ("tanh_ea", [0.995] * 20))}
     summary = lambda config, groups, changed, unchanged: [dict(config=config, group=g, runs=20, seeds_changed=changed(g),
                                                                seeds_exactly_unchanged=unchanged(g), median_l2=1.0,

@@ -149,3 +149,10 @@ Commands, run before `part_d.py main`:
 python experiments/part_d_ste_tuning.py selftest
 python experiments/part_d_ste_tuning.py
 ```
+
+## Addendum, 2026-12-08: after the official runs
+
+The 100 official runs (20 seeds, 0-19, for each of `bp_step`, `ea_step`, `bp_frozen`, `bp_ste` and `bp_ste_tuned`) finished with 0 errors before any analysis was run, at commit 3e9eec9.
+
+- The tuning selected learning rate 0.3 (`results/part_d_ste_tuning_report.txt`), the default, so `bp_ste_tuned` repeats `bp_ste`. A run-by-run comparison found no difference in any logged field, history or weight in all 20 seeds.
+- At the owner's instruction the two rows are treated as one set of runs: the analysis scripts report a single straight-through row, and `part_d.py` (`require_identical_ste`) refuses to analyse if the two ever differ or if the tuned rate is not the default. The scripts' lists of reported configurations were changed for this; no hypothesis, rule, setting, seed, definition or statistic was changed.

@@ -29,6 +29,9 @@ CONFIGS = {
     "bp_ste": dict(method="bp", module="step", variant="ste", role="bonus"),
     "bp_ste_tuned": dict(method="bp", module="step", variant="ste", role="bonus"),
 }
+REPORTED = ("bp_step", "ea_step", "bp_frozen", "bp_ste")
+IDENTICAL_FIELDS = ("success", "cost_to_target", "cost_spent", "history_rows", "best_valid_acc", "kept_train_rmse",
+                    "stop_reason", "longest_gap", "hidden_unchanged")
 PILOT_CONFIGS = ("bp_step", "ea_step", "bp_frozen", "bp_ste")
 DEFAULT_STE_LR = 0.3
 LABELS = dict(bp_step="Backpropagation, step, true derivative", ea_step="EA, step",
@@ -233,6 +236,25 @@ def all_tasks(stage, seeds, folder, commit, configs=PILOT_CONFIGS, tuned_lr=None
     return [make_task(stage, c, s, folder, commit, kwargs(c)) for c in configs for s in seeds]
 
 
+def tuned_differences(rows, folder, seeds=OFFICIAL_SEEDS):
+    differences = []
+    for seed in seeds:
+        a, b = rows["bp_ste", seed], rows["bp_ste_tuned", seed]
+        differences += [(seed, k) for k in IDENTICAL_FIELDS if a[k] != b[k]]
+        with np.load(run_path(folder, "bp_ste", seed)) as x, np.load(run_path(folder, "bp_ste_tuned", seed)) as y:
+            if not (np.array_equal(x["history"], y["history"]) and all(np.array_equal(x[k], y[k]) for k in ("Wih", "bh", "Who", "bo"))):
+                differences.append((seed, "history or weights"))
+    return differences
+
+
+def require_identical_ste(rows, folder):
+    if selected_ste_lr() != DEFAULT_STE_LR:
+        sys.exit("the tuned learning rate differs from the default, so bp_ste and bp_ste_tuned are different sets of runs")
+    differences = tuned_differences(rows, folder)
+    if differences:
+        sys.exit(f"bp_ste and bp_ste_tuned differ: {differences}")
+
+
 def reproduces(config, seed, folder):
     module, function = prepare(CONFIGS[config], load_part_d())
     model, history = function(seed)
@@ -380,6 +402,14 @@ def selftest():
         with np.load(run_path(folder / "runs", "ea_step", 999)) as data:
             check(data["genome"].shape == (22,), "the EA run saves a genome of 22 numbers")
         check(execute(tiny, 2, log) == 0 and len(part_b.read_rows(log)) == 8, "a rerun skips logged runs")
+        same = {(c, 999): dict(ok["bp_step"], config=c) for c in ("bp_ste", "bp_ste_tuned")}
+        for c in ("bp_ste", "bp_ste_tuned"):
+            np.savez_compressed(run_path(folder / "runs", c, 999), history=np.ones((2, 3)), **{k: np.zeros(2) for k in ("Wih", "bh", "Who", "bo")})
+        check(tuned_differences(same, folder / "runs", [999]) == [], "identical default and tuned straight-through runs show no difference")
+        np.savez_compressed(run_path(folder / "runs", "bp_ste_tuned", 999), history=np.ones((2, 3)), **{k: np.ones(2) for k in ("Wih", "bh", "Who", "bo")})
+        check(tuned_differences(same, folder / "runs", [999]) == [(999, "history or weights")], "a differing weight is reported")
+        same["bp_ste_tuned", 999]["cost_spent"] = "1"
+        check((999, "cost_spent") in tuned_differences(same, folder / "runs", [999]), "a differing logged field is reported")
         bad = make_task("test", "bp_step", 998, folder / "runs", "made-up", dict(not_a_setting=1))
         check(execute([bad], 1, log) == 1 and part_b.read_rows(log)[-1]["status"] == "error", "errors are logged")
     print("part D plumbing passed")

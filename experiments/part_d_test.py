@@ -29,7 +29,7 @@ def accuracy_of(config, weights, modules, data):
 
 def evaluate(rows, weights, modules, data):
     result = []
-    for config in part_d.CONFIGS:
+    for config in part_d.REPORTED:
         for row in rows[config]:
             seed = int(row["seed"])
             result.append(dict(config=config, seed=seed, reached_target=int(row["success"] == "1"),
@@ -40,7 +40,7 @@ def evaluate(rows, weights, modules, data):
 
 def summarise(result):
     summary = []
-    for config in part_d.CONFIGS:
+    for config in part_d.REPORTED:
         values = [r["test_accuracy"] for r in result if r["config"] == config]
         valid = [r["valid_accuracy"] for r in result if r["config"] == config]
         summary.append(dict(config=config, seeds="0-19", networks=len(values),
@@ -69,7 +69,7 @@ def report():
     rows = part_d_stats.load_rows()
     modules = part_d.load_part_d()
     weights = {(c, int(r["seed"])): part_d_movement.load_weights(c, int(r["seed"]), part_d.SOURCE_RUNS)
-               for c in part_d.CONFIGS for r in rows[c]}
+               for c in part_d.REPORTED for r in rows[c]}
     with np.load(common.ROOT / "moons_splits.npz") as data:
         test = data["X_test"], data["y_test"]
     result = evaluate(rows, weights, modules, test)
@@ -93,9 +93,9 @@ def selftest():
     constant["bo"] = np.array([1.0, -1.0])
     genome = np.zeros(part_d.INDIVIDUAL_SIZE)
     genome[-2:] = 1.0, -1.0
-    rows = {c: part_d_stats.made_up_rows(c, [0.99] * 20) for c in part_d.CONFIGS}
+    rows = {c: part_d_stats.made_up_rows(c, [0.99] * 20) for c in part_d.REPORTED}
     weights = {(c, s): (dict(genome=genome) if part_d.CONFIGS[c]["method"] == "ea" else constant)
-               for c in part_d.CONFIGS for s in range(20)}
+               for c in part_d.REPORTED for s in range(20)}
     weights["ea_step", 4] = dict(genome=-genome)
     summary = summarise(evaluate(rows, weights, modules, data))
     by = {s["config"]: s for s in summary}

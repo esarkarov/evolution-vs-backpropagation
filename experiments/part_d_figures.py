@@ -22,11 +22,9 @@ BOUNDARY = "part_d_boundaries"
 OUTPUT_FILES = [f"{name}.{suffix}" for name in (ECDF, MOVEMENT, BOUNDARY) for suffix in ("pdf", "png")]
 SERIES = (("bp_step", "#257de0", "-", 2.0), ("ea_step", "#f47230", (0, (5, 1.5)), 2.0),
           ("bp_frozen", "#00b894", (0, (1, 1.2)), 2.0), ("bp_ste", "#f2a600", (0, (6, 1.5, 1, 1.5)), 2.0),
-          ("bp_ste_tuned", "#ee7fac", (0, (3, 1.2)), 2.0),
           ("tanh_bp", "#8c8c8c", "-", 1.2), ("tanh_ea", "#8c8c8c", (0, (5, 1.5)), 1.2))
 SHORT = dict(bp_step="Backprop, step", ea_step="EA, step", bp_frozen="Backprop, tanh, frozen hidden (diagnostic)",
-             bp_ste="Backprop, step, straight-through (bonus)",
-             bp_ste_tuned="Backprop, step, straight-through, tuned lr (bonus)", tanh_bp="Part B backprop, tanh (reference)",
+             bp_ste="Backprop, step, straight-through (bonus; tuned lr = default)", tanh_bp="Part B backprop, tanh (reference)",
              tanh_ea="Part B EA, tanh (reference)")
 GRID_POINTS = 300
 
@@ -51,7 +49,7 @@ def ecdf_figure(rows, folder):
 
 
 def movement_figure(movement, folder):
-    configs = [c for c in part_d.CONFIGS]
+    configs = list(part_d.REPORTED)
     width = 0.8 / len(configs)
     figure, axis = plt.subplots(figsize=(7.2, 4.2))
     for i, config in enumerate(configs):
@@ -79,9 +77,8 @@ def boundary_figure(modules, runs, folder):
     grid = np.column_stack([gx.ravel(), gy.ravel()])
     fills = ListedColormap([to_rgba(figures.CLASS_COLORS[0], 0.16), to_rgba(figures.CLASS_COLORS[1], 0.16),
                             to_rgba(figures.NEITHER, 0.45)])
-    figure, axes = plt.subplots(3, 2, figsize=(9.2, 10.8), layout="constrained")
-    axes.ravel()[-1].set_visible(False)
-    for axis, config in zip(axes.ravel(), part_d.CONFIGS):
+    figure, axes = plt.subplots(2, 2, figsize=(9.2, 7.4), layout="constrained")
+    for axis, config in zip(axes.ravel(), part_d.REPORTED):
         spec = part_d.CONFIGS[config]
         weights = runs[config]
         out = (modules["ea"].forward(weights["genome"], grid) if spec["method"] == "ea"
@@ -116,8 +113,8 @@ def report():
     part_d.guard()
     rows = part_d_stats.load_rows()
     modules = part_d.load_part_d()
-    movement_rows = part_d_movement.collect(modules, part_d.CONFIGS, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
-    runs = {c: part_d_movement.load_weights(c, 0, part_d.SOURCE_RUNS) for c in part_d.CONFIGS}
+    movement_rows = part_d_movement.collect(modules, part_d.REPORTED, part_d.OFFICIAL_SEEDS, part_d.SOURCE_RUNS)
+    runs = {c: part_d_movement.load_weights(c, 0, part_d.SOURCE_RUNS) for c in part_d.REPORTED}
     draw(rows, part_d_movement.summarise(movement_rows), modules, runs, FIGURES)
     print(f"figures written to {FIGURES}")
 
@@ -134,12 +131,12 @@ def selftest(folder):
     rng = np.random.default_rng(13)
     rows = {n: part_d_stats.made_up_rows(n, list(0.8 + 0.2 * rng.random(20))) for n in part_d_stats.ENTRIES}
     movement = []
-    for config in part_d.CONFIGS:
+    for config in part_d.REPORTED:
         for g in part_d_movement.GROUPS:
             movement.append(dict(config=config, group=g, median_l2=0.0 if g in ("Wih", "bh") and config == "bp_step" else 1.5))
     mlp = modules["step"]
     runs = {}
-    for config, spec in part_d.CONFIGS.items():
+    for config, spec in ((c, part_d.CONFIGS[c]) for c in part_d.REPORTED):
         if spec["method"] == "bp":
             runs[config] = {k: 2 * v + rng.normal(0, 1, v.shape) for k, v in mlp.init_params(rng).items()}
         else:
