@@ -121,3 +121,13 @@ python experiments/part_d_stats.py
 python experiments/part_d_figures.py
 python experiments/part_d_test.py
 ```
+
+## Addendum, 2026-12-08: pilot outcome and project rule
+
+The plumbing pilot ran before any official run (20 runs, tuning seeds 100-104, Part B settings; `results/part_d_pilot_report.txt`). It changes no setting, seed, definition or hypothesis.
+
+- 20 runs, 0 errors. Reruns of seed 100 of each configuration were identical in history and weights.
+- P1 and P2 held in the pilot: `Wih` and `bh` exactly unchanged in 5 of 5 runs of `bp_step` and of `bp_frozen`; `Who` and `bo` changed in all of them.
+- Projected size of the 80 official runs with full histories: 10.9 MB, so all histories are saved in full.
+- Pilot stops: `bp_step` 5 patience, `ea_step` 4 target and 1 patience, `bp_frozen` 4 patience and 1 budget, `bp_ste` 5 patience.
+- The owner confirmed that the two step copies are the one exception to the rule "never change forward", and `CLAUDE.md` now says so. The originals stay byte-identical.

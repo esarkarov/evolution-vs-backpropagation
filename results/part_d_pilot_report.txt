@@ -1,0 +1,54 @@
+Part D pilot: step network 2-4-2, tuning seeds 100-104, Part B settings, 5 runs per configuration, plumbing only. Runs were executed in parallel, so wall times are rough. Nothing here is an official result.
+
+config      seed  success  cost_spent  steps  stop    best_valid  hidden_unchanged  wall_s  file_kB
+bp_step      100        0       41208  13736  patience      0.695                 1    26.6    116.0
+bp_step      101        0       30015  10005  patience      0.680                 1    19.3     79.5
+bp_step      102        0       30873  10291  patience      0.785                 1    19.8     93.3
+bp_step      103        0       30012  10004  patience      0.785                 1    19.4     77.0
+bp_step      104        0       31083  10361  patience      0.850                 1    20.2     85.7
+ea_step      100        1       47378   1692  target       0.990               n/a     5.5      8.4
+ea_step      101        1        1150     41  target       0.995               n/a     0.1      2.2
+ea_step      102        1        1066     38  target       0.990               n/a     0.1      2.3
+ea_step      103        0       70086   2503  patience      0.885               n/a     8.1      8.1
+ea_step      104        1       42170   1506  target       0.990               n/a     4.7      8.2
+bp_frozen    100        0       88398  29466  patience      0.890                 1    56.0    298.8
+bp_frozen    101        0       33717  11239  patience      0.890                 1    22.0    114.1
+bp_frozen    102        0      150000  50000  budget       0.965                 1    89.0    500.1
+bp_frozen    103        0       95196  31732  patience      0.925                 1    59.7    313.0
+bp_frozen    104        0      146931  48977  patience      0.875                 1    87.2    497.7
+bp_ste       100        0       32634  10878  patience      0.860                 0    19.0     81.8
+bp_ste       101        0       33501  11167  patience      0.860                 0    18.0     91.1
+bp_ste       102        0       44976  14992  patience      0.860                 0    25.6    111.9
+bp_ste       103        0       35061  11687  patience      0.875                 0    19.9     96.0
+bp_ste       104        0       32397  10799  patience      0.865                 0    16.4     65.7
+
+Per configuration:
+  bp_step: 0/5 reached the target; stops {'target': 0, 'patience': 5, 'budget': 0}; best validation accuracy 0.680, 0.695, 0.785, 0.785, 0.850; 645 microseconds per cost unit; capped run (150,000 units) about 97 s
+  ea_step: 4/5 reached the target; stops {'target': 4, 'patience': 1, 'budget': 0}; best validation accuracy 0.885, 0.990, 0.990, 0.990, 0.995; 115 microseconds per cost unit; capped run (150,000 units) about 17 s
+  bp_frozen: 0/5 reached the target; stops {'target': 0, 'patience': 4, 'budget': 1}; best validation accuracy 0.875, 0.890, 0.890, 0.925, 0.965; 610 microseconds per cost unit; capped run (150,000 units) about 92 s
+  bp_ste: 0/5 reached the target; stops {'target': 0, 'patience': 5, 'budget': 0}; best validation accuracy 0.860, 0.860, 0.860, 0.865, 0.875; 554 microseconds per cost unit; capped run (150,000 units) about 83 s
+
+Projected size of the 80 saved official runs: 10.9 MB (full histories).
+bp_step: Wih and bh exactly equal to their initial values in 5 of 5 runs.
+bp_frozen: Wih and bh exactly equal to their initial values in 5 of 5 runs.
+
+Weight movement in the pilot, median L2 distance from the start (EA: nearest initial member, a proxy):
+  bp_step    Wih  median 0.0000, changed in 0 of 5 seeds (initial network)
+  bp_step    bh   median 0.0000, changed in 0 of 5 seeds (initial network)
+  bp_step    Who  median 8.4880, changed in 5 of 5 seeds (initial network)
+  bp_step    bo   median 1.1719, changed in 5 of 5 seeds (initial network)
+  ea_step    Wih  median 4.0404, changed in 5 of 5 seeds (nearest initial member)
+  ea_step    bh   median 2.7010, changed in 5 of 5 seeds (nearest initial member)
+  ea_step    Who  median 3.7880, changed in 5 of 5 seeds (nearest initial member)
+  ea_step    bo   median 1.8114, changed in 5 of 5 seeds (nearest initial member)
+  bp_frozen  Wih  median 0.0000, changed in 0 of 5 seeds (initial network)
+  bp_frozen  bh   median 0.0000, changed in 0 of 5 seeds (initial network)
+  bp_frozen  Who  median 207.7791, changed in 5 of 5 seeds (initial network)
+  bp_frozen  bo   median 1.1325, changed in 5 of 5 seeds (initial network)
+  bp_ste     Wih  median 77.1049, changed in 5 of 5 seeds (initial network)
+  bp_ste     bh   median 6.5006, changed in 5 of 5 seeds (initial network)
+  bp_ste     Who  median 6.5994, changed in 5 of 5 seeds (initial network)
+  bp_ste     bo   median 1.8018, changed in 5 of 5 seeds (initial network)
+
+Reruns of seed 100 identical to the saved runs: bp_step yes, ea_step yes, bp_frozen yes, bp_ste yes
+Step copies verified against the recorded SHA-256 hashes and the allowed substitutions.

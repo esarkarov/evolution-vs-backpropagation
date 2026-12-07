@@ -5,6 +5,7 @@ Sources of truth, in order: docs/NEECAI_final_project.pdf, docs/proposal.md, the
 ## Rules
 - Algorithms use NumPy only. SciPy only for statistics, Matplotlib only in experiment scripts.
 - Never change targets, forward, accuracy, fitness, rmse, data loading or the dataset.
+- Exception, Part D only: project_mlp_step.py and project_ea_step.py are copies that replace the hidden tanh by a step in forward and, in the MLP copy, use its true derivative in gradients. Nothing else in them changes. project_mlp.py and project_ea.py stay byte-identical.
 - Never use the test set for training, tuning, stopping or selection.
 - All randomness via np.random.default_rng(seed). Tuning seeds are 100+.
 - Cost: 1 per training-set fitness call, 3 per backprop epoch.
