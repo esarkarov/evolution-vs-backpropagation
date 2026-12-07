@@ -208,13 +208,11 @@ Part C runs in its own process, after the Part B steps. It reads only code and d
 
 ```bat
 set "NEECAI_SOURCE="
-set "NEECAI_OUTPUT=..
-eecai_rerun_c"
+set "NEECAI_OUTPUT=..\neecai_rerun_c"
 python experiments\part_c.py selftest
 python experiments\part_c_stats.py selftest
 python experiments\part_c_stuck.py selftest
-python experiments\part_c_figures.py selftest --out ..
-eecai_selftest_c
+python experiments\part_c_figures.py selftest --out ..\neecai_selftest_c
 python experiments\part_c.py pilot
 python experiments\part_c.py main
 python experiments\part_c_stats.py
