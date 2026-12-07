@@ -250,7 +250,8 @@ def tuned_differences(rows, folder, seeds=OFFICIAL_SEEDS):
 def require_identical_ste(rows, folder):
     if selected_ste_lr() != DEFAULT_STE_LR:
         sys.exit("the tuned learning rate differs from the default, so bp_ste and bp_ste_tuned are different sets of runs")
-    differences = tuned_differences(rows, folder)
+    keyed = {(c, int(r["seed"])): r for c in ("bp_ste", "bp_ste_tuned") for r in rows[c]}
+    differences = tuned_differences(keyed, folder)
     if differences:
         sys.exit(f"bp_ste and bp_ste_tuned differ: {differences}")
 
