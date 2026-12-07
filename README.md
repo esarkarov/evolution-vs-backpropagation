@@ -11,7 +11,7 @@ We train the same small 2-H-2 tanh network on `make_moons` in two ways, with bac
 | A | Implementation of both methods (2-4-2) | Done, frozen at tag `part-a-frozen` |
 | Tuning | Settings search on seeds 100+ | Done |
 | B | Fair comparison, 30 seeds per method | Experiments done; report section not written |
-| C | Harder 2-2-2 network | Not run yet |
+| C | Harder 2-2-2 network | Experiments done; report section not written |
 | D | Step neurons in the hidden layer | Not run yet |
 | Report | PDF, at most 6 pages plus appendix | Not written yet |
 
@@ -102,6 +102,38 @@ Limitations: validation accuracy is used both to stop and select and to define s
 
 Protocol: [experiments/part_b_protocol.md](experiments/part_b_protocol.md). Reports: [statistics](results/part_b_report.txt), [timing](results/part_b_timing_report.txt), [test set](results/part_b_test_report.txt). Figures: [figures/](figures/).
 
+## Part C results
+
+2-2-2 network, Part B settings (tuned on 2-4-2, not retuned), target validation accuracy ≥ 0.99. Single runs and EA populations use seeds 0–29 (30 runs each); restarts use 30 groups of 10 runs on seeds 1000–1299. EA population 30 is the main EA run. Budget 150,000 and patience 30,000 for every run. No test set was used.
+
+| Method | Success rate (exact 95%) | ERT in cost units (bootstrap 95%) |
+| --- | --- | --- |
+| Backpropagation, single run | 3/30 (0.02–0.27) | 306,708 (117,786 – not reached) |
+| EA, population 30 | 6/30 (0.08–0.39) | 544,531 (255,549–1,894,874) |
+| EA, population 200 | 7/30 (0.10–0.42) | 503,042 (244,238–1,357,046) |
+| EA, population 1000 | 20/30 (0.47–0.83) | 162,278 (117,647–240,256) |
+| Backpropagation, 10 restarts, all 10 run (primary) | 28/30 (0.78–0.99) | 306,529 (272,893–354,802) |
+| Backpropagation, 10 restarts, stop at first success (secondary) | 28/30 (0.78–0.99) | 127,399 (79,213–186,484) |
+
+ERT ratio, EA population 1000 over restarts with all 10 run: 0.53 (0.37–0.81); over restarts that stop at the first success: 1.27 (0.76–2.39). Population 200 over all-10 restarts: 1.64 (0.81–4.67).
+
+**Hypotheses** (written before the runs; `experiments/part_c_protocol.md`):
+
+| # | Hypothesis | Verdict |
+| --- | --- | --- |
+| H1 | Single-run backpropagation succeeds in fewer than 30 of 30 runs | Held (3/30) |
+| H2 | EA success rate at population 30 is at least backpropagation's | Held (6/30 against 3/30) |
+| H3 | EA success rises with population while ERT does not fall monotonically | Not held (ERT fell from 544,531 to 503,042 to 162,278) |
+| H4 | Restart groups succeed more often than single runs | Held (28/30 against 3/30) |
+| H5 | Restarts (all 10 run) have a lower ERT than every EA population | Not held (population 1000: 162,278 against 306,529) |
+| H6 | The stuck run's hidden boundaries are within 15° of parallel and every tested line has a barrier (exploratory) | Not held (39.4° apart; barrier on all 24 lines) |
+
+**Stuck run:** backpropagation seed 0 (lower median kept validation accuracy among the 27 failed seeds of 0–29), kept validation accuracy 0.905. Training loss 0.357, gradient norm 0.032, both hidden units saturated (97–98% of points with |a| > 0.95), 3 negative Hessian eigenvalues, and a loss barrier on all 24 straight lines to eight equivalent versions of each of three solved networks (seeds 13, 17, 20). A barrier on a line does not prove that no downhill path exists.
+
+Limitations: population 200 and 1000 often ended on the budget (20 and 9 of 30 runs), so their failures mean "not reached within about 757 or 150 generations"; validation accuracy is used to stop, select and define success; settings come from 2-4-2; the stuck-run analysis covers one run; population 30 is shared with the main EA runs.
+
+Protocol: [experiments/part_c_protocol.md](experiments/part_c_protocol.md). Reports: [statistics](results/part_c_report.txt), [stuck run](results/part_c_stuck_report.txt), [pilot](results/part_c_pilot_report.txt). Figures: `figures/part_c_*`.
+
 ## Reproducing the results
 
 Windows (Command Prompt), from the project folder, with the virtual environment active. The results here were made with Python 3.15.2, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2.
@@ -169,6 +201,30 @@ set "NEECAI_OUTPUT="
 - **Timing depends on the machine and its load**, so wall times and the accepted rounds will differ. Run it on an idle, plugged-in computer.
 - **`test_eval.py` comes last and refuses to run if any of its three output files exists** in the output folder, or if an earlier output is missing there. With Git, it also refuses if anything is uncommitted.
 - Reproducing must not lead to any change of setting, seed or selection.
+
+### Rerun Part C
+
+Part C runs in its own process, after the Part B steps. It reads only code and data, so it does not need Part B results. Use a new output folder.
+
+```bat
+set "NEECAI_SOURCE="
+set "NEECAI_OUTPUT=..
+eecai_rerun_c"
+python experiments\part_c.py selftest
+python experiments\part_c_stats.py selftest
+python experiments\part_c_stuck.py selftest
+python experiments\part_c_figures.py selftest --out ..
+eecai_selftest_c
+python experiments\part_c.py pilot
+python experiments\part_c.py main
+python experiments\part_c_stats.py
+python experiments\part_c_stuck.py
+python experiments\part_c_figures.py
+set "NEECAI_OUTPUT="
+```
+
+- `part_c.py main` needs the finished pilot and its report, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run. The 420 runs take a long time, and about 32 MB of run files are written.
+- Part C reports no wall time, so parallel runs are fine.
 
 On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).
 

@@ -59,7 +59,7 @@ Full protocol: `experiments/tuning_protocol.md`.
 - [x] Select each winner by lowest ERT
 - [ ] Report the earlier sanity pilot and the EA's 18/324 grid coverage
 - [x] Approve new defaults, rerun the checker, commit and tag the frozen version
-- [ ] Review patience and budget for large populations before Part C
+- [x] Review patience and budget for large populations before Part C (pilot check did not trigger; same budget and patience kept)
 
 **Done when:** settings, stopping rule and budget are written down and frozen.
 
@@ -83,13 +83,14 @@ Note for the report: backprop checks validation every 3 cost units, the EA every
 
 ## Stage 4: Part C (2-2-2)
 
-- [ ] Scripts set `HIDn = 2` in both modules, and `individual_size = 12` for the EA
-- [ ] 30 seeds per method with Part B settings; success rates
-- [ ] Stuck backprop run: training curve, decision boundary, explanation
-- [ ] Stuck-run analysis: gradient norm, saturation, Hessian eigenvalues, loss along a line to a solution
-- [ ] Restarts: 30 disjoint groups of 10 seeds; success rate and total cost
-- [ ] EA population sizes 30, 200 and 1000
-- [ ] Compare large population and restarts by ERT
+- [x] Scripts set `HIDn = 2` in both modules, and `individual_size = 12` for the EA
+- [x] 30 seeds per method with Part B settings; success rates
+- [x] Stuck backprop run: training curve, decision boundary, explanation
+- [x] Stuck-run analysis: gradient norm, saturation, Hessian eigenvalues, loss along a line to a solution
+- [x] Restarts: 30 disjoint groups of 10 seeds; success rate and total cost
+- [x] EA population sizes 30, 200 and 1000
+- [x] Compare large population and restarts by ERT
+- [ ] Write the Part C report section
 
 ## Stage 5: Part D (step neurons, H=4)
 
