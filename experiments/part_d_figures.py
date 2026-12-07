@@ -22,9 +22,11 @@ BOUNDARY = "part_d_boundaries"
 OUTPUT_FILES = [f"{name}.{suffix}" for name in (ECDF, MOVEMENT, BOUNDARY) for suffix in ("pdf", "png")]
 SERIES = (("bp_step", "#257de0", "-", 2.0), ("ea_step", "#f47230", (0, (5, 1.5)), 2.0),
           ("bp_frozen", "#00b894", (0, (1, 1.2)), 2.0), ("bp_ste", "#f2a600", (0, (6, 1.5, 1, 1.5)), 2.0),
+          ("bp_ste_tuned", "#ee7fac", (0, (3, 1.2)), 2.0),
           ("tanh_bp", "#8c8c8c", "-", 1.2), ("tanh_ea", "#8c8c8c", (0, (5, 1.5)), 1.2))
 SHORT = dict(bp_step="Backprop, step", ea_step="EA, step", bp_frozen="Backprop, tanh, frozen hidden (diagnostic)",
-             bp_ste="Backprop, step, straight-through (bonus)", tanh_bp="Part B backprop, tanh (reference)",
+             bp_ste="Backprop, step, straight-through (bonus)",
+             bp_ste_tuned="Backprop, step, straight-through, tuned lr (bonus)", tanh_bp="Part B backprop, tanh (reference)",
              tanh_ea="Part B EA, tanh (reference)")
 GRID_POINTS = 300
 
@@ -56,7 +58,7 @@ def movement_figure(movement, folder):
         color = next(c for n, c, *_ in SERIES if n == config)
         values = [next(m["median_l2"] for m in movement if m["config"] == config and m["group"] == g)
                   for g in part_d_movement.GROUPS]
-        axis.bar(np.arange(4) + (i - 1.5) * width, values, width, color=color, label=SHORT[config])
+        axis.bar(np.arange(4) + (i - (len(configs) - 1) / 2) * width, values, width, color=color, label=SHORT[config])
     axis.set_yscale("symlog", linthresh=1e-3)
     axis.set_xticks(range(4), part_d_movement.GROUPS)
     axis.set_ylabel("Median L2 distance from the start (symlog)")
@@ -77,7 +79,8 @@ def boundary_figure(modules, runs, folder):
     grid = np.column_stack([gx.ravel(), gy.ravel()])
     fills = ListedColormap([to_rgba(figures.CLASS_COLORS[0], 0.16), to_rgba(figures.CLASS_COLORS[1], 0.16),
                             to_rgba(figures.NEITHER, 0.45)])
-    figure, axes = plt.subplots(2, 2, figsize=(9.2, 7.4), layout="constrained")
+    figure, axes = plt.subplots(3, 2, figsize=(9.2, 10.8), layout="constrained")
+    axes.ravel()[-1].set_visible(False)
     for axis, config in zip(axes.ravel(), part_d.CONFIGS):
         spec = part_d.CONFIGS[config]
         weights = runs[config]

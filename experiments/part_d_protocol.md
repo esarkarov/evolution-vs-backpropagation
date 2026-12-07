@@ -131,3 +131,21 @@ The plumbing pilot ran before any official run (20 runs, tuning seeds 100-104, P
 - Projected size of the 80 official runs with full histories: 10.9 MB, so all histories are saved in full.
 - Pilot stops: `bp_step` 5 patience, `ea_step` 4 target and 1 patience, `bp_frozen` 4 patience and 1 budget, `bp_ste` 5 patience.
 - The owner confirmed that the two step copies are the one exception to the rule "never change forward", and `CLAUDE.md` now says so. The originals stay byte-identical.
+
+## Addendum, 2026-12-08: straight-through learning-rate tuning (bonus)
+
+Added after the pilot and before any official run, at the owner's request. It changes no hypothesis, no other setting and no seed of the official runs.
+
+- **What is tuned:** only the learning rate of the straight-through estimator (`bp_ste`), over 0.03, 0.1 and 0.3 (0.3 is the default), 10 runs each on tuning seeds 100-109 (30 runs), all other settings as in Part B. Only training and validation data are used.
+- **Selection rule, fixed in advance:** the highest median best validation accuracy (average of the 5th and 6th sorted values of 10, rounded to 10 decimals so float noise cannot break a tie); ties go to the lower learning rate.
+- **Logging:** every tuning run is logged in `results/part_d_ste_tuning.csv` with its settings, runs in `results/part_d_ste_tuning/`, the summary and selection in `results/part_d_ste_tuning_summary.csv`, and the text in `results/part_d_ste_tuning_report.txt`. The runs at learning rate 0.3 on seeds 100-104 repeat the pilot's `bp_ste` runs and are logged separately.
+- **Official use:** a new configuration `bp_ste_tuned` (same variant, the selected learning rate) runs on seeds 0-19 together with the default `bp_ste`. Both are reported, labelled bonus. If the selected rate is 0.3 the two are identical and this is stated. `part_d.py main` refuses to run until the tuning summary exists.
+- **Hypotheses:** D-H4 stays as written and refers to the default `bp_ste` only. The tuned row is descriptive.
+- **Caveat:** the straight-through estimator is the only method tuned for the step network; step backpropagation, the frozen control and the EA keep the Part B settings. The tuned row is therefore a bonus, not part of the fair comparison.
+
+Commands, run before `part_d.py main`:
+
+```
+python experiments/part_d_ste_tuning.py selftest
+python experiments/part_d_ste_tuning.py
+```

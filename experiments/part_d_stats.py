@@ -13,7 +13,7 @@ import stats
 
 RUNS = 20
 TARGET = 0.99
-ENTRIES = ("bp_step", "ea_step", "bp_frozen", "bp_ste", "tanh_bp", "tanh_ea")
+ENTRIES = ("bp_step", "ea_step", "bp_frozen", "bp_ste", "bp_ste_tuned", "tanh_bp", "tanh_ea")
 LABELS = {**part_d.LABELS, "tanh_bp": "Reference: Part B backpropagation, tanh (seeds 0-19 of the saved runs)",
           "tanh_ea": "Reference: Part B EA, tanh (seeds 0-19 of the saved runs)"}
 SUMMARY = common.RESULTS / "part_d_summary.csv"
@@ -108,12 +108,17 @@ def show(value, digits=3):
     return "not defined" if value is None else f"{value:,.{digits}f}"
 
 
-def describe(table, movement, verified, verdicts):
+def describe(table, movement, verified, verdicts, tuned_lr=None):
     lines = ["Part D: step neurons in the hidden layer, 2-4-2 network, Part B settings, target validation accuracy >= 0.99.",
              "20 seeds per method (seeds 0-19). Kept network = best validation accuracy. Reference rows are the first 20 seeds "
              "of the saved Part B runs, not rerun. No test data is used in this report.",
              "Intervals: exact (Clopper-Pearson) 95% for success rates; bootstrap 95% for ERT (10,000 resamples, "
-             "default_rng(100)); failures cost their full spend. ERT is not defined when no run succeeds.", ""]
+             "default_rng(100)); failures cost their full spend. ERT is not defined when no run succeeds."]
+    if tuned_lr is not None:
+        lines.append(f"Straight-through, default learning rate {part_d.DEFAULT_STE_LR} and tuned learning rate {tuned_lr} (selected on "
+                     "seeds 100-109 by highest median best validation accuracy, ties to the lower rate): both are bonus rows "
+                     "on seeds 0-19; only the default row enters D-H4.")
+    lines.append("")
     for name in ENTRIES:
         t = table[name]
         lines.append(f"{LABELS[name]}: success {t['successes']}/20 ({t['success_rate']:.2f}, exact 95% {t['rate_low']:.2f}-{t['rate_high']:.2f})")
@@ -165,7 +170,7 @@ def report():
     table, movement, verified, verdicts = analyse(rows, movement_rows)
     if not verified["bp_step"]:
         print("WARNING: property P1 is not verified; stop and investigate before using any number", file=sys.stderr)
-    lines = describe(table, movement, verified, verdicts)
+    lines = describe(table, movement, verified, verdicts, part_d.selected_ste_lr())
     lines += ["", "Cost to target recomputed from the saved full histories and equal to the log.", f"Analysed at commit {commit}."]
     part_b.write_table(SUMMARY, tables(table))
     common.write_new(REPORT, "\n".join(lines) + "\n")
@@ -206,6 +211,7 @@ def selftest():
 
     table = {n: entry_stats(made_up_rows(n, a)) for n, a in (("bp_step", [0.9] * 20), ("ea_step", [0.93] * 20),
                                                               ("bp_frozen", [0.92] * 20), ("bp_ste", [0.91] * 20),
+                                                              ("bp_ste_tuned", [0.93] * 20),
                                                               ("tanh_bp", [0.995] * 20), ("tanh_ea", [0.995] * 20))}
     summary = lambda config, groups, changed, unchanged: [dict(config=config, group=g, runs=20, seeds_changed=changed(g),
                                                                seeds_exactly_unchanged=unchanged(g), median_l2=1.0,

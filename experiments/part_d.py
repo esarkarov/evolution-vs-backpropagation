@@ -27,10 +27,14 @@ CONFIGS = {
     "ea_step": dict(method="ea", module="ea", variant="true", role="main"),
     "bp_frozen": dict(method="bp", module="tanh", variant="frozen", role="diagnostic"),
     "bp_ste": dict(method="bp", module="step", variant="ste", role="bonus"),
+    "bp_ste_tuned": dict(method="bp", module="step", variant="ste", role="bonus"),
 }
+PILOT_CONFIGS = ("bp_step", "ea_step", "bp_frozen", "bp_ste")
+DEFAULT_STE_LR = 0.3
 LABELS = dict(bp_step="Backpropagation, step, true derivative", ea_step="EA, step",
               bp_frozen="Backpropagation, tanh, hidden layer frozen (diagnostic)",
-              bp_ste="Backpropagation, step, straight-through (bonus)")
+              bp_ste="Backpropagation, step, straight-through (bonus)",
+              bp_ste_tuned="Backpropagation, step, straight-through, tuned learning rate (bonus)")
 LOG = common.RESULTS / "part_d.csv"
 RUNS = common.RESULTS / "part_d"
 PILOT_LOG = common.RESULTS / "part_d_pilot.csv"
@@ -38,6 +42,8 @@ PILOT_RUNS = common.RESULTS / "part_d_pilot"
 PILOT_REPORT = common.RESULTS / "part_d_pilot_report.txt"
 SOURCE_LOG = common.SOURCE_RESULTS / "part_d.csv"
 SOURCE_RUNS = common.SOURCE_RESULTS / "part_d"
+STE_TUNING_SUMMARY = common.RESULTS / "part_d_ste_tuning_summary.csv"
+SOURCE_STE_TUNING_SUMMARY = common.SOURCE_RESULTS / "part_d_ste_tuning_summary.csv"
 LOG_COLUMNS = ["timestamp", "stage", "config", "method", "seed", "status", "error", "settings", "success",
                "cost_to_target", "cost_spent", "history_rows", "best_valid_acc", "kept_train_rmse", "stop_reason",
                "longest_gap", "hidden_unchanged", "wall_time_s", "file_bytes", "python_version", "numpy_version",
@@ -128,13 +134,21 @@ def run_path(folder, config, seed):
     return Path(folder) / f"{config}_seed{seed}.npz"
 
 
-def make_task(stage, config, seed, folder, commit, kwargs=None):
-    return dict(stage=stage, config=config, method=CONFIGS[config]["method"], seed=seed, kwargs=kwargs or {},
-                folder=str(folder), git_commit=commit)
+def make_task(stage, config, seed, folder, commit, kwargs=None, spec=None):
+    spec = spec or CONFIGS[config]
+    return dict(stage=stage, config=config, method=spec["method"], seed=seed, kwargs=kwargs or {},
+                folder=str(folder), git_commit=commit, spec=spec)
 
 
-def prepare(config, modules):
-    spec = CONFIGS[config]
+def selected_ste_lr(path=None):
+    path = path or SOURCE_STE_TUNING_SUMMARY
+    chosen = [r for r in part_b.read_rows(path) if r["selected"] == "1"]
+    if len(chosen) != 1:
+        sys.exit(f"run the straight-through tuning first: python experiments/part_d_ste_tuning.py ({path})")
+    return float(chosen[0]["lr"])
+
+
+def prepare(spec, modules):
     module = modules[spec["module"]]
     variants.apply(module, spec["variant"])
     return module, (module.train if spec["method"] == "bp" else module.run_ea)
@@ -146,9 +160,9 @@ def run_one(task):
     started = time.perf_counter()
     try:
         modules = load_part_d()
-        module, function = prepare(task["config"], modules)
-        settings = {**tune.defaults_of(function), **task["kwargs"], "variant": CONFIGS[task["config"]]["variant"],
-                    "network": CONFIGS[task["config"]]["module"]}
+        spec = task["spec"]
+        module, function = prepare(spec, modules)
+        settings = {**tune.defaults_of(function), **task["kwargs"], "variant": spec["variant"], "network": spec["module"]}
         row["settings"] = json.dumps(settings, sort_keys=True)
         started = time.perf_counter()
         model, history = function(task["seed"], **task["kwargs"])
@@ -214,12 +228,13 @@ def execute(tasks, workers, log):
     return errors
 
 
-def all_tasks(stage, seeds, folder, commit):
-    return [make_task(stage, c, s, folder, commit) for c in CONFIGS for s in seeds]
+def all_tasks(stage, seeds, folder, commit, configs=PILOT_CONFIGS, tuned_lr=None):
+    kwargs = lambda c: dict(lr=tuned_lr) if c == "bp_ste_tuned" else {}
+    return [make_task(stage, c, s, folder, commit, kwargs(c)) for c in configs for s in seeds]
 
 
 def reproduces(config, seed, folder):
-    module, function = prepare(config, load_part_d())
+    module, function = prepare(CONFIGS[config], load_part_d())
     model, history = function(seed)
     weights = model if CONFIGS[config]["method"] == "bp" else dict(genome=model)
     with np.load(run_path(folder, config, seed)) as data:
@@ -233,15 +248,15 @@ def pilot_report(rows, folder, repro, movement_summary):
              "configuration, plumbing only. Runs were executed in parallel, so wall times are rough. "
              "Nothing here is an official result.", "",
              "config      seed  success  cost_spent  steps  stop    best_valid  hidden_unchanged  wall_s  file_kB"]
-    per = {c: sorted([r for r in rows if r["config"] == c], key=lambda r: int(r["seed"])) for c in CONFIGS}
-    for config in CONFIGS:
+    per = {c: sorted([r for r in rows if r["config"] == c], key=lambda r: int(r["seed"])) for c in PILOT_CONFIGS}
+    for config in PILOT_CONFIGS:
         for r in per[config]:
             lines.append(f"{config:<10} {r['seed']:>5}  {r['success']:>7}  {r['cost_spent']:>10}  {r['history_rows']:>5}  "
                          f"{r['stop_reason']:<7} {float(r['best_valid_acc']):>10.3f}  {r['hidden_unchanged'] or 'n/a':>16}  "
                          f"{float(r['wall_time_s']):>6.1f}  {int(r['file_bytes']) / 1024:>7.1f}")
     lines += ["", "Per configuration:"]
     total_bytes = 0
-    for config in CONFIGS:
+    for config in PILOT_CONFIGS:
         rs = per[config]
         reasons = {k: sum(r["stop_reason"] == k for r in rs) for k in ("target", "patience", "budget")}
         spent = sum(int(r["cost_spent"]) for r in rs)
@@ -276,13 +291,13 @@ def pilot(workers):
         print(PILOT_REPORT.read_text(encoding="utf-8"))
         return
     import part_d_movement
-    repro = {c: reproduces(c, PILOT_SEEDS[0], PILOT_RUNS) for c in CONFIGS}
+    repro = {c: reproduces(c, PILOT_SEEDS[0], PILOT_RUNS) for c in PILOT_CONFIGS}
     for c, same in repro.items():
         part_b.append_row(PILOT_LOG, LOG_COLUMNS, dict(timestamp=part_b.timestamp(), stage="pilot_repro", config=c,
                                                       method=CONFIGS[c]["method"], seed=PILOT_SEEDS[0], status="ok",
                                                       git_commit=commit, note="identical" if same else "DIFFERENT"))
     modules = load_part_d()
-    summary = part_d_movement.summarise(part_d_movement.collect(modules, CONFIGS, PILOT_SEEDS, PILOT_RUNS))
+    summary = part_d_movement.summarise(part_d_movement.collect(modules, PILOT_CONFIGS, PILOT_SEEDS, PILOT_RUNS))
     lines = pilot_report(rows, PILOT_RUNS, repro, summary)
     common.write_new(PILOT_REPORT, "\n".join(lines) + "\n")
     print("\n".join(lines))
@@ -291,9 +306,10 @@ def pilot(workers):
 def main(workers):
     commit = guard()
     done = completed(PILOT_LOG, "pilot")
-    if len(done) < len(CONFIGS) * len(PILOT_SEEDS) or not PILOT_REPORT.exists():
+    if len(done) < len(PILOT_CONFIGS) * len(PILOT_SEEDS) or not PILOT_REPORT.exists():
         sys.exit("run the pilot first: python experiments/part_d.py pilot")
-    errors = execute(all_tasks("main", OFFICIAL_SEEDS, RUNS, commit), workers, LOG)
+    tasks = all_tasks("main", OFFICIAL_SEEDS, RUNS, commit, CONFIGS, selected_ste_lr())
+    errors = execute(tasks, workers, LOG)
     if errors:
         sys.exit(f"{errors} runs raised an error; they are logged in {LOG}. Run again to retry the same seeds.")
 
@@ -349,6 +365,10 @@ def selftest():
                 make_task("test", "bp_frozen", 999, folder / "runs", "made-up", dict(max_cost=60)),
                 make_task("test", "bp_ste", 999, folder / "runs", "made-up", dict(max_cost=60))]
         log = folder / "log.csv"
+        planned = all_tasks("test", range(2), folder, "made-up", CONFIGS, 0.1)
+        check({t["config"]: t["kwargs"] for t in planned}["bp_ste_tuned"] == dict(lr=0.1)
+              and all(t["kwargs"] == {} for t in planned if t["config"] != "bp_ste_tuned") and len(planned) == 10,
+              "only the tuned straight-through configuration receives the tuned learning rate")
         check(execute(tiny, 2, log) == 0, "four tiny runs execute in parallel without errors")
         rows = part_b.read_rows(log)
         check([r["status"] for r in rows].count("queued") == 4 and [r["status"] for r in rows].count("ok") == 4,
