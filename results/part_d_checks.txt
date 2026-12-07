@@ -1,0 +1,21 @@
+Part D gradient checks on the step network (made-up use of the initial weights, no training, no test data).
+Initial weights of seeds 0-4; first 50 training points for the output layer, all 600 for the hidden layer.
+
+Output layer (Who, bo): largest difference between gradients() and central differences (step 1e-6): 2.44e-10. This check is valid: the output layer is smooth.
+
+Hidden layer (Wih, bh), central differences with step 1e-6 on the full training set:
+  seed 0: gradients() exactly zero: yes; finite differences nonzero for 0 of 12 parameters
+  seed 1: gradients() exactly zero: yes; finite differences nonzero for 0 of 12 parameters
+  seed 2: gradients() exactly zero: yes; finite differences nonzero for 0 of 12 parameters
+  seed 3: gradients() exactly zero: yes; finite differences nonzero for 0 of 12 parameters
+  seed 4: gradients() exactly zero: yes; finite differences nonzero for 0 of 12 parameters
+
+A finite difference of zero equals the zero gradient only because the loss is piecewise constant. It carries no information about how the loss would change if a point crossed a threshold.
+
+Threshold crossing on one training point (bias of hidden unit 1 set so that z = 0 exactly, seed 0):
+  step 1e-03: finite difference 1.932e+02; gradients() gives 0
+  step 1e-05: finite difference 1.932e+04; gradients() gives 0
+  step 1e-07: finite difference 1.932e+06; gradients() gives 0
+The difference is a fixed jump divided by 2 * step, so it grows without bound as the step shrinks and never converges to the derivative. The finite-difference test of check_solution.py therefore does not validate a hidden-layer gradient for step neurons. Only the output-layer check is meaningful.
+
+Checked at commit 87f34e5fa3d3e720673d2da39026f9cc02f9ba22.

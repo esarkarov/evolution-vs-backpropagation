@@ -1,0 +1,48 @@
+Part D: step neurons in the hidden layer, 2-4-2 network, Part B settings, target validation accuracy >= 0.99.
+20 seeds per method (seeds 0-19). Kept network = best validation accuracy. Reference rows are the first 20 seeds of the saved Part B runs, not rerun. No test data is used in this report.
+Intervals: exact (Clopper-Pearson) 95% for success rates; bootstrap 95% for ERT (10,000 resamples, default_rng(100)); failures cost their full spend. ERT is not defined when no run succeeds.
+Straight-through (bonus): the learning rate tuned on seeds 100-109 (highest median best validation accuracy, ties to the lower rate) is 0.3, equal to the default 0.3. The default and tuned runs on seeds 0-19 were compared run by run and are identical (history, weights and every logged field), so they are one set of runs and one row.
+
+Backpropagation, step, true derivative: success 0/20 (0.00, exact 95% 0.00-0.17)
+  ERT not defined; kept validation accuracy: median 0.827, minimum 0.670, maximum 0.860; stops {'target': 0, 'patience': 20, 'budget': 0}
+EA, step: success 13/20 (0.65, exact 95% 0.41-0.85)
+  ERT 32,149.2 (bootstrap 95% 12,951.5 to 71,401.3); kept validation accuracy: median 0.990, minimum 0.895, maximum 1.000; stops {'target': 13, 'patience': 7, 'budget': 0}
+Backpropagation, tanh, hidden layer frozen (diagnostic): success 0/20 (0.00, exact 95% 0.00-0.17)
+  ERT not defined; kept validation accuracy: median 0.923, minimum 0.885, maximum 0.955; stops {'target': 0, 'patience': 11, 'budget': 9}
+Backpropagation, step, straight-through (bonus): success 0/20 (0.00, exact 95% 0.00-0.17)
+  ERT not defined; kept validation accuracy: median 0.865, minimum 0.855, maximum 0.875; stops {'target': 0, 'patience': 20, 'budget': 0}
+Reference: Part B backpropagation, tanh (seeds 0-19 of the saved runs): success 20/20 (1.00, exact 95% 0.83-1.00)
+  ERT 17.4 (bootstrap 95% 14.4 to 20.6); kept validation accuracy: median 0.995, minimum 0.990, maximum 1.000; stops {'target': 20, 'patience': 0, 'budget': 0}
+Reference: Part B EA, tanh (seeds 0-19 of the saved runs): success 20/20 (1.00, exact 95% 0.83-1.00)
+  ERT 3,693.8 (bootstrap 95% 2,996.6 to 4,447.0); kept validation accuracy: median 0.990, minimum 0.990, maximum 0.995; stops {'target': 20, 'patience': 0, 'budget': 0}
+
+Verified properties (checked on every run; a failure would be a bug, not a result):
+  P1 step backpropagation: Wih and bh exactly equal to their initial values and Who, bo changed in all 20 seeds: verified
+  P2 frozen-hidden tanh control: the same: verified
+
+Weight movement, median L2 distance (seeds changed of 20). EA: distance to the nearest initial member, a proxy that does not establish ancestry:
+  bp_step    Wih  median 0.0000, changed 0 of 20
+  bp_step    bh   median 0.0000, changed 0 of 20
+  bp_step    Who  median 7.8766, changed 20 of 20
+  bp_step    bo   median 1.9060, changed 20 of 20
+  ea_step    Wih  median 3.2029, changed 20 of 20
+  ea_step    bh   median 2.3094, changed 20 of 20
+  ea_step    Who  median 4.1594, changed 20 of 20
+  ea_step    bo   median 1.0177, changed 20 of 20
+  bp_frozen  Wih  median 0.0000, changed 0 of 20
+  bp_frozen  bh   median 0.0000, changed 0 of 20
+  bp_frozen  Who  median 170.9437, changed 20 of 20
+  bp_frozen  bo   median 2.0014, changed 20 of 20
+  bp_ste     Wih  median 97.2412, changed 20 of 20
+  bp_ste     bh   median 6.2666, changed 20 of 20
+  bp_ste     Who  median 6.7155, changed 20 of 20
+  bp_ste     bo   median 1.5342, changed 20 of 20
+
+Hypotheses (fixed before the runs in experiments/part_d_protocol.md):
+  D-H1: step backpropagation succeeds in fewer than 20 of 20 runs, while Part B tanh backpropagation succeeds in 20 of 20 on the same seeds: held (0/20 against 20/20)
+  D-H2: the frozen-hidden tanh control has a higher median kept validation accuracy than step backpropagation: held (0.923 against 0.827)
+  D-H3: the step EA changes all four weight groups relative to the nearest initial member in all 20 seeds (a proxy), and has a higher median kept validation accuracy than step backpropagation: held (groups changed in 20 to 20 of 20 seeds; median 0.990 against 0.827)
+  D-H4 (bonus, exploratory): straight-through backpropagation changes Wih and bh in all 20 seeds and has a higher median kept validation accuracy than step backpropagation: held (Wih and bh changed in 20 and 20 of 20 seeds; median 0.865 against 0.827)
+
+Cost to target recomputed from the saved full histories and equal to the log.
+Analysed at commit c8d211b6ec4b6e9d197e2ce8e6b7d8b33f830028.

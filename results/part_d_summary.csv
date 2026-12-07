@@ -1,0 +1,7 @@
+entry,label,seeds,runs,successes,success_rate,rate_ci_low,rate_ci_high,ert,ert_ci_low,ert_ci_high,median_valid_acc,min_valid_acc,max_valid_acc,stops_target,stops_patience,stops_budget
+bp_step,"Backpropagation, step, true derivative",0-19,20,0,0.0,0.0,0.1684334709830853,,,,0.8274999999999999,0.67,0.86,0,20,0
+ea_step,"EA, step",0-19,20,13,0.65,0.40781146546717195,0.8460907952154588,32149.23076923077,12951.529411764706,71401.33333333333,0.99,0.895,1.0,13,7,0
+bp_frozen,"Backpropagation, tanh, hidden layer frozen (diagnostic)",0-19,20,0,0.0,0.0,0.1684334709830853,,,,0.9225000000000001,0.885,0.955,0,11,9
+bp_ste,"Backpropagation, step, straight-through (bonus)",0-19,20,0,0.0,0.0,0.1684334709830853,,,,0.865,0.855,0.875,0,20,0
+tanh_bp,"Reference: Part B backpropagation, tanh (seeds 0-19 of the saved runs)",0-19,20,20,1.0,0.8315665290169147,1.0,17.4,14.4,20.55,0.995,0.99,1.0,20,0,0
+tanh_ea,"Reference: Part B EA, tanh (seeds 0-19 of the saved runs)",0-19,20,20,1.0,0.8315665290169147,1.0,3693.8,2996.6,4447.0,0.99,0.99,0.995,20,0,0
