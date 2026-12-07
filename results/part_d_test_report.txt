@@ -1,0 +1,6 @@
+Part D test set (200 points), used once. All 20 kept networks per method (seeds 0-19).
+Backpropagation, step, true derivative: median test accuracy 0.8750, minimum 0.7450 (median validation accuracy 0.8275, 20 networks)
+EA, step: median test accuracy 0.9950, minimum 0.9150 (median validation accuracy 0.9900, 20 networks)
+Backpropagation, tanh, hidden layer frozen (diagnostic): median test accuracy 0.9550, minimum 0.9100 (median validation accuracy 0.9225, 20 networks)
+Backpropagation, step, straight-through (bonus): median test accuracy 0.8875, minimum 0.8750 (median validation accuracy 0.8650, 20 networks)
+Evaluated at commit 9021c83320fc50accc1719416b5a637b5b605b22.

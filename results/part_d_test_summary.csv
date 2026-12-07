@@ -1,0 +1,5 @@
+config,seeds,networks,median_valid_accuracy,median_test_accuracy,min_test_accuracy
+bp_step,0-19,20,0.8274999999999999,0.875,0.745
+ea_step,0-19,20,0.99,0.995,0.915
+bp_frozen,0-19,20,0.9225000000000001,0.955,0.91
+bp_ste,0-19,20,0.865,0.8875,0.875
