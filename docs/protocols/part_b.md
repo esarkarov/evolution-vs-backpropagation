@@ -114,3 +114,7 @@ The assignment asks for scripts that run as delivered, so they must work from a 
 - **Self-test.** `figures.py selftest` now writes into a new subfolder of the folder given with `--out`.
 
 The commands to reproduce everything are in `README.md`.
+
+## Addendum, 2026-12-08: files moved
+
+The repository was reorganised after the results were final. This file moved from `experiments/part_b_protocol.md` to `docs/protocols/part_b.md`. Scripts, results and figures moved into per-part folders, and commands now use `python -m experiments.<part>.<script>` from the project folder. The text above is unchanged, so the paths in it are the paths at the time of writing. Old and new paths are listed in `docs/migration_map.md`. No setting, seed, rule or result changed.

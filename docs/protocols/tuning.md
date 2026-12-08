@@ -201,3 +201,7 @@ Made after tuning and after the Part B runs. It changes no setting, seed, select
 
 - Without Git, `tune.py` verifies the project files, the checker and the data against the SHA-256 hashes of `part-a-frozen` stored in `experiments/common.py`, and logs the commit as `unavailable`. With Git, its checks are unchanged. The tuning runs themselves were made at the commits named above, before the new defaults; `tune.py` passes every setting explicitly.
 - Existing results are never overwritten. `tune.py report` refuses if `results/tuning_summary.csv` exists in the output folder, so reproduction uses a separate folder (`NEECAI_OUTPUT`, `NEECAI_SOURCE`). The commands are in `README.md`.
+
+## Addendum, 2026-12-08: files moved
+
+The repository was reorganised after the results were final. This file moved from `experiments/tuning_protocol.md` to `docs/protocols/tuning.md`. Scripts, results and figures moved into per-part folders, and commands now use `python -m experiments.<part>.<script>` from the project folder. The text above is unchanged, so the paths in it are the paths at the time of writing. Old and new paths are listed in `docs/migration_map.md`. No setting, seed, rule or result changed.

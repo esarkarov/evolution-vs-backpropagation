@@ -120,3 +120,7 @@ The pilot ran before any official run (20 runs, tuning seeds 100-104, 2-2-2 netw
 - **Stop reasons in the pilot:** backpropagation 2 target and 3 patience; EA population 30: 3 patience and 2 budget; population 200: 1 target and 4 budget; population 1000: 4 target and 1 budget. Patience rarely ended the larger populations, so a failure at 200 or 1000 means "not reached within about 757 or 150 generations".
 - **Storage:** the projected size of the saved official runs with full histories is 22 MB, under the 50 MB limit, so `RESTART_HISTORY_STEP` stays 1 and all histories are saved in full.
 - **Plumbing:** one rerun per configuration was identical to the saved run in history and weights.
+
+## Addendum, 2026-12-08: files moved
+
+The repository was reorganised after the results were final. This file moved from `experiments/part_c_protocol.md` to `docs/protocols/part_c.md`. Scripts, results and figures moved into per-part folders, and commands now use `python -m experiments.<part>.<script>` from the project folder. The text above is unchanged, so the paths in it are the paths at the time of writing. Old and new paths are listed in `docs/migration_map.md`. No setting, seed, rule or result changed.

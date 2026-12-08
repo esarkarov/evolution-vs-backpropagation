@@ -50,7 +50,7 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 
 ## Stage 2: Tuning and freeze
 
-Full protocol: `experiments/tuning_protocol.md`.
+Full protocol: `docs/protocols/tuning.md`.
 
 - [x] Commit the protocol and scripts before the first run
 - [x] Pilot: starting settings, seeds 100–109; stop if a stop rule triggers

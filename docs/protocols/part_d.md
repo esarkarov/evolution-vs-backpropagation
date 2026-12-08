@@ -156,3 +156,7 @@ The 100 official runs (20 seeds, 0-19, for each of `bp_step`, `ea_step`, `bp_fro
 
 - The tuning selected learning rate 0.3 (`results/part_d_ste_tuning_report.txt`), the default, so `bp_ste_tuned` repeats `bp_ste`. A run-by-run comparison found no difference in any logged field, history or weight in all 20 seeds.
 - At the owner's instruction the two rows are treated as one set of runs: the analysis scripts report a single straight-through row, and `part_d.py` (`require_identical_ste`) refuses to analyse if the two ever differ or if the tuned rate is not the default. The scripts' lists of reported configurations were changed for this; no hypothesis, rule, setting, seed, definition or statistic was changed.
+
+## Addendum, 2026-12-08: files moved
+
+The repository was reorganised after the results were final. This file moved from `experiments/part_d_protocol.md` to `docs/protocols/part_d.md`. Scripts, results and figures moved into per-part folders, and commands now use `python -m experiments.<part>.<script>` from the project folder. The text above is unchanged, so the paths in it are the paths at the time of writing. Old and new paths are listed in `docs/migration_map.md`. No setting, seed, rule or result changed.
