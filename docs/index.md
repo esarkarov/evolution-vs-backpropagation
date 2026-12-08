@@ -4,13 +4,18 @@
 
 | Path | Content |
 | --- | --- |
-| `README.md` | Overview, results, how to reproduce. |
-| `docs/implementation_plan.md` | Stages, checkboxes, status. |
-| `docs/proposal.md` | Strategy and reasoning. |
-| `docs/NEECAI_final_project.pdf` | The assignment. |
+| `README.md` | Front page: status, quick start, key results, rules, team. |
+| `docs/index.md` | This map. |
+| `docs/methods.md` | Methods, cost, stopping rules, seed ranges, Part D step copies. |
+| `docs/results.md` | Tuning, Part B, C and D results, hypotheses, limitations, links to saved reports. |
+| `docs/reproducing.md` | Setup, self-tests, rebuild and rerun commands for every part. |
+| `docs/repository_layout.md` | Files and folders, and the conventions for `experiments/`, `results/` and `figures/`. |
+| `docs/assignment/NEECAI_final_project.pdf` | The assignment. |
+| `docs/assignment/starter/` | Original starter files. |
+| `docs/planning/proposal.md` | Strategy and reasoning. |
+| `docs/planning/implementation_plan.md` | Stages, checkboxes, status. |
 | `docs/protocols/` | Protocols written before the runs, with dated addenda: `tuning.md`, `part_b.md`, `part_c.md`, `part_d.md`. |
-| `docs/migration_map.md` | Old and new path of every moved file. |
-| `docs/starter/` | Original starter files. |
+| `docs/archive/migration_map.md` | Old and new path of every moved file, for both restructures. |
 | `project_mlp.py`, `project_ea.py`, `check_solution.py`, `moons_splits.npz` | Frozen Part A files. Not changed. |
 | `project_mlp_step.py`, `project_ea_step.py` | Part D copies with a step in the hidden layer. |
 | `experiments/common.py` | Shared helpers for all experiment scripts. |
@@ -29,7 +34,7 @@ From the project folder, with the virtual environment active, use the module for
 python -m experiments.part_d.run selftest
 ```
 
-`README.md` lists every command in order.
+`docs/reproducing.md` lists every command in order.
 
 ## The test set
 
