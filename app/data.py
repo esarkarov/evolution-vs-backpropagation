@@ -58,3 +58,11 @@ def find(rows, **conditions):
         if all(row[key] == str(value) for key, value in conditions.items()):
             return row
     raise KeyError(conditions)
+
+
+def report_lines(relative):
+    return path(relative).read_text(encoding="utf-8").splitlines()
+
+
+def history(relative):
+    return np.load(path(relative))["history"]
