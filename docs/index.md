@@ -9,6 +9,10 @@
 | `docs/methods.md` | Methods, cost, stopping rules, seed ranges, Part D step copies. |
 | `docs/results.md` | Tuning, Part B, C and D results, hypotheses, limitations, links to saved reports. |
 | `docs/reproducing.md` | Setup, self-tests, rebuild and rerun commands for every part. |
+| `docs/traceability.md` | Every number in `results.md` with the script that produces it and the file it is read from. |
+| `docs/decisions.md` | Dated log of design and protocol decisions, with links to where each is recorded. |
+| `docs/glossary.md` | Definitions of the terms used in the project. |
+| `docs/submission_checklist.md` | Unticked checklist for the zip, the clean-clone check and the deadlines. |
 | `docs/repository_layout.md` | Files and folders, and the conventions for `experiments/`, `results/` and `figures/`. |
 | `docs/assignment/NEECAI_final_project.pdf` | The assignment. |
 | `docs/assignment/starter/` | Original starter files. |

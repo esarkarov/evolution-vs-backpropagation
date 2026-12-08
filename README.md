@@ -59,6 +59,10 @@ ERT is the expected running time in cost units. All tables, intervals, hypothese
 - [docs/results.md](docs/results.md): all results
 - [docs/reproducing.md](docs/reproducing.md): how to reproduce the results
 - [docs/repository_layout.md](docs/repository_layout.md): files and folders
+- [docs/traceability.md](docs/traceability.md): every reported number with its script and source file
+- [docs/decisions.md](docs/decisions.md): dated log of design and protocol decisions
+- [docs/glossary.md](docs/glossary.md): terms used in the project
+- [docs/submission_checklist.md](docs/submission_checklist.md): steps before submitting
 - [docs/protocols/](docs/protocols/): protocols written before the runs
 
 ## Rules we follow
