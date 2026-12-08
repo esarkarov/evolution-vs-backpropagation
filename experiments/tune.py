@@ -65,10 +65,10 @@ LOG_COLUMNS = ["timestamp", "method", "stage", "config_id", "seed", "status", "e
                "hidn", "success", "cost_to_target", "cost_spent", "history_rows", "best_valid_acc",
                "kept_train_rmse", "stop_reason", "longest_gap", "wall_time_s", "workers",
                "python_version", "numpy_version", "git_commit"]
-LOG = common.RESULTS / "tuning.csv"
-SUMMARY = common.RESULTS / "tuning_summary.csv"
-SOURCE_LOG = common.SOURCE_RESULTS / "tuning.csv"
-RUNS = common.RESULTS / "tuning"
+LOG = common.RESULTS / "tuning" / "tuning.csv"
+SUMMARY = common.RESULTS / "tuning" / "tuning_summary.csv"
+SOURCE_LOG = common.SOURCE_RESULTS / "tuning" / "tuning.csv"
+RUNS = common.RESULTS / "tuning" / "runs"
 PROTECTED = ("experiments", "project_mlp.py", "project_ea.py", "check_solution.py", "moons_splits.npz")
 
 

@@ -14,9 +14,9 @@ ALPHA = 0.05
 RESAMPLES = 10_000
 BOOTSTRAP_SEED = 100
 EFFECTS = ((0.71, "large"), (0.64, "medium"), (0.56, "small"))
-SUMMARY = common.RESULTS / "part_b_summary.csv"
-COMPARISON = common.RESULTS / "part_b_comparison.csv"
-REPORT = common.RESULTS / "part_b_report.txt"
+SUMMARY = common.RESULTS / "part_b" / "part_b_summary.csv"
+COMPARISON = common.RESULTS / "part_b" / "part_b_comparison.csv"
+REPORT = common.RESULTS / "part_b" / "part_b_report.txt"
 
 
 def cost_to_target(history, target):

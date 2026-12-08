@@ -17,8 +17,8 @@ from matplotlib.patches import Patch
 import part_b
 import stats
 
-FIGURES = common.OUTPUT / "figures"
-CHOSEN = common.RESULTS / "part_b_boundary_runs.csv"
+FIGURES = common.OUTPUT / "figures" / "part_b"
+CHOSEN = common.RESULTS / "part_b" / "part_b_boundary_runs.csv"
 ECDF = "part_b_ecdf"
 SECONDARY = "part_b_ecdf_secondary"
 BOUNDARIES = "part_b_boundaries"

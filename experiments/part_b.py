@@ -20,10 +20,10 @@ NAMES = {"bp": "Backpropagation", "ea": "EA"}
 SEEDS = range(30)
 WEIGHT_KEYS = {"bp": ("Wih", "bh", "Who", "bo"), "ea": ("genome",)}
 STOPPING_KEYS = ("target_acc", "max_cost", "patience_cost", "min_delta")
-LOG = common.RESULTS / "part_b.csv"
-RUNS = common.RESULTS / "part_b"
-SOURCE_LOG = common.SOURCE_RESULTS / "part_b.csv"
-SOURCE_RUNS = common.SOURCE_RESULTS / "part_b"
+LOG = common.RESULTS / "part_b" / "part_b.csv"
+RUNS = common.RESULTS / "part_b" / "runs"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_b" / "part_b.csv"
+SOURCE_RUNS = common.SOURCE_RESULTS / "part_b" / "runs"
 LOG_COLUMNS = ["timestamp", "method", "seed", "status", "error", "settings", "success", "cost_to_target",
                "cost_spent", "history_rows", "best_valid_acc", "kept_train_rmse", "stop_reason",
                "longest_gap", "wall_time_s", "python_version", "numpy_version", "git_commit"]

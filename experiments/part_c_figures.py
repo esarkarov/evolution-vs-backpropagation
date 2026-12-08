@@ -17,7 +17,7 @@ from matplotlib.colors import ListedColormap, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-FIGURES = common.OUTPUT / "figures"
+FIGURES = common.OUTPUT / "figures" / "part_c"
 ECDF = "part_c_ecdf"
 CURVE = "part_c_stuck_curve"
 BOUNDARY = "part_c_stuck_boundary"

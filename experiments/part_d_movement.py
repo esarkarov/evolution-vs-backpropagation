@@ -11,8 +11,8 @@ GROUPS = ("Wih", "bh", "Who", "bo")
 SLICES = dict(Wih=slice(0, 8), bh=slice(8, 12), Who=slice(12, 20), bo=slice(20, 22))
 EA_POPULATION = 30
 EA_INIT_SCALE = 1.0
-MOVEMENT = common.RESULTS / "part_d_movement.csv"
-SUMMARY = common.RESULTS / "part_d_movement_summary.csv"
+MOVEMENT = common.RESULTS / "part_d" / "part_d_movement.csv"
+SUMMARY = common.RESULTS / "part_d" / "part_d_movement_summary.csv"
 
 
 def load_weights(config, seed, folder):

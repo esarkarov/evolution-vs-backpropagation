@@ -13,10 +13,10 @@ import part_d
 LEARNING_RATES = (0.03, 0.1, 0.3)
 SEEDS = range(100, 110)
 BASE = dict(method="bp", module="step", variant="ste", role="bonus")
-LOG = common.RESULTS / "part_d_ste_tuning.csv"
-RUNS = common.RESULTS / "part_d_ste_tuning"
+LOG = common.RESULTS / "part_d" / "ste_tuning" / "part_d_ste_tuning.csv"
+RUNS = common.RESULTS / "part_d" / "ste_tuning"
 SUMMARY = part_d.STE_TUNING_SUMMARY
-REPORT = common.RESULTS / "part_d_ste_tuning_report.txt"
+REPORT = common.RESULTS / "part_d" / "ste_tuning" / "part_d_ste_tuning_report.txt"
 
 
 def config_name(lr):

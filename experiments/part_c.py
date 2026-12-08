@@ -32,13 +32,13 @@ PILOT_CONFIGS = ("bp", "ea30", "ea200", "ea1000")
 RESTART_HISTORY_STEP = 1
 BUDGET_WINDOW = 30_000
 SIZE_LIMIT_MB = 50
-LOG = common.RESULTS / "part_c.csv"
-RUNS = common.RESULTS / "part_c"
-PILOT_LOG = common.RESULTS / "part_c_pilot.csv"
-PILOT_RUNS = common.RESULTS / "part_c_pilot"
-PILOT_REPORT = common.RESULTS / "part_c_pilot_report.txt"
-SOURCE_LOG = common.SOURCE_RESULTS / "part_c.csv"
-SOURCE_RUNS = common.SOURCE_RESULTS / "part_c"
+LOG = common.RESULTS / "part_c" / "part_c.csv"
+RUNS = common.RESULTS / "part_c" / "runs"
+PILOT_LOG = common.RESULTS / "part_c" / "pilot" / "part_c_pilot.csv"
+PILOT_RUNS = common.RESULTS / "part_c" / "pilot"
+PILOT_REPORT = common.RESULTS / "part_c" / "pilot" / "part_c_pilot_report.txt"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_c" / "part_c.csv"
+SOURCE_RUNS = common.SOURCE_RESULTS / "part_c" / "runs"
 LOG_COLUMNS = ["timestamp", "stage", "config", "method", "seed", "status", "error", "settings", "success",
                "cost_to_target", "cost_spent", "history_rows", "history_saved_rows", "best_valid_acc",
                "kept_train_rmse", "stop_reason", "longest_gap", "wall_time_s", "file_bytes", "python_version",

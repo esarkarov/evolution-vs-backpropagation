@@ -6,7 +6,7 @@ import numpy as np
 
 import part_d
 
-CHECKS = common.RESULTS / "part_d_checks.txt"
+CHECKS = common.RESULTS / "part_d" / "part_d_checks.txt"
 SEEDS = range(5)
 EPSILONS = (1e-3, 1e-5, 1e-7)
 POINTS = 50

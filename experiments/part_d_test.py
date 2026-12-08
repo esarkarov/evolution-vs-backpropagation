@@ -5,7 +5,6 @@ import sys
 
 import numpy as np
 
-import figures
 import part_b
 import part_d
 import part_d_checks
@@ -13,11 +12,11 @@ import part_d_figures
 import part_d_movement
 import part_d_stats
 
-OUTPUT = common.RESULTS / "part_d_test.csv"
-SUMMARY = common.RESULTS / "part_d_test_summary.csv"
-REPORT = common.RESULTS / "part_d_test_report.txt"
+OUTPUT = common.RESULTS / "part_d" / "part_d_test.csv"
+SUMMARY = common.RESULTS / "part_d" / "part_d_test_summary.csv"
+REPORT = common.RESULTS / "part_d" / "part_d_test_report.txt"
 REQUIRED = (part_d_stats.REPORT, part_d_stats.SUMMARY, part_d_movement.MOVEMENT, part_d_checks.CHECKS,
-            *(figures.FIGURES / name for name in part_d_figures.OUTPUT_FILES))
+            *(part_d_figures.FIGURES / name for name in part_d_figures.OUTPUT_FILES))
 
 
 def accuracy_of(config, weights, modules, data):

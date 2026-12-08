@@ -10,9 +10,9 @@ import part_b
 import stats
 import timing
 
-OUTPUT = common.RESULTS / "part_b_test.csv"
-SUMMARY = common.RESULTS / "part_b_test_summary.csv"
-REPORT = common.RESULTS / "part_b_test_report.txt"
+OUTPUT = common.RESULTS / "part_b" / "part_b_test.csv"
+SUMMARY = common.RESULTS / "part_b" / "part_b_test_summary.csv"
+REPORT = common.RESULTS / "part_b" / "part_b_test_report.txt"
 REQUIRED = (stats.REPORT, timing.REPORT, figures.CHOSEN,
             *(figures.FIGURES / f"{name}.pdf" for name in (figures.ECDF, figures.SECONDARY, figures.BOUNDARIES)))
 

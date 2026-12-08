@@ -16,8 +16,8 @@ TARGET = 0.99
 ENTRIES = ("bp_step", "ea_step", "bp_frozen", "bp_ste", "tanh_bp", "tanh_ea")
 LABELS = {**part_d.LABELS, "tanh_bp": "Reference: Part B backpropagation, tanh (seeds 0-19 of the saved runs)",
           "tanh_ea": "Reference: Part B EA, tanh (seeds 0-19 of the saved runs)"}
-SUMMARY = common.RESULTS / "part_d_summary.csv"
-REPORT = common.RESULTS / "part_d_report.txt"
+SUMMARY = common.RESULTS / "part_d" / "part_d_summary.csv"
+REPORT = common.RESULTS / "part_d" / "part_d_report.txt"
 
 
 def median_of(values):

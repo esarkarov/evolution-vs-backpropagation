@@ -38,15 +38,15 @@ LABELS = dict(bp_step="Backpropagation, step, true derivative", ea_step="EA, ste
               bp_frozen="Backpropagation, tanh, hidden layer frozen (diagnostic)",
               bp_ste="Backpropagation, step, straight-through (bonus)",
               bp_ste_tuned="Backpropagation, step, straight-through, tuned learning rate (bonus)")
-LOG = common.RESULTS / "part_d.csv"
-RUNS = common.RESULTS / "part_d"
-PILOT_LOG = common.RESULTS / "part_d_pilot.csv"
-PILOT_RUNS = common.RESULTS / "part_d_pilot"
-PILOT_REPORT = common.RESULTS / "part_d_pilot_report.txt"
-SOURCE_LOG = common.SOURCE_RESULTS / "part_d.csv"
-SOURCE_RUNS = common.SOURCE_RESULTS / "part_d"
-STE_TUNING_SUMMARY = common.RESULTS / "part_d_ste_tuning_summary.csv"
-SOURCE_STE_TUNING_SUMMARY = common.SOURCE_RESULTS / "part_d_ste_tuning_summary.csv"
+LOG = common.RESULTS / "part_d" / "part_d.csv"
+RUNS = common.RESULTS / "part_d" / "runs"
+PILOT_LOG = common.RESULTS / "part_d" / "pilot" / "part_d_pilot.csv"
+PILOT_RUNS = common.RESULTS / "part_d" / "pilot"
+PILOT_REPORT = common.RESULTS / "part_d" / "pilot" / "part_d_pilot_report.txt"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_d" / "part_d.csv"
+SOURCE_RUNS = common.SOURCE_RESULTS / "part_d" / "runs"
+STE_TUNING_SUMMARY = common.RESULTS / "part_d" / "ste_tuning" / "part_d_ste_tuning_summary.csv"
+SOURCE_STE_TUNING_SUMMARY = common.SOURCE_RESULTS / "part_d" / "ste_tuning" / "part_d_ste_tuning_summary.csv"
 LOG_COLUMNS = ["timestamp", "stage", "config", "method", "seed", "status", "error", "settings", "success",
                "cost_to_target", "cost_spent", "history_rows", "best_valid_acc", "kept_train_rmse", "stop_reason",
                "longest_gap", "hidden_unchanged", "wall_time_s", "file_bytes", "python_version", "numpy_version",

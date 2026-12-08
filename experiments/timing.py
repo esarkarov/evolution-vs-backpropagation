@@ -18,11 +18,11 @@ TOLERANCE = 1.2
 WARMUP_SEED = 999
 BENCHMARK_SEED = 999
 BENCHMARK_CALLS = 6_000
-LOG = common.RESULTS / "part_b_timing.csv"
-SOURCE_LOG = common.SOURCE_RESULTS / "part_b_timing.csv"
-PER_SEED = common.RESULTS / "part_b_timing_per_seed.csv"
-SUMMARY = common.RESULTS / "part_b_timing_summary.csv"
-REPORT = common.RESULTS / "part_b_timing_report.txt"
+LOG = common.RESULTS / "part_b" / "part_b_timing.csv"
+SOURCE_LOG = common.SOURCE_RESULTS / "part_b" / "part_b_timing.csv"
+PER_SEED = common.RESULTS / "part_b" / "part_b_timing_per_seed.csv"
+SUMMARY = common.RESULTS / "part_b" / "part_b_timing_summary.csv"
+REPORT = common.RESULTS / "part_b" / "part_b_timing_report.txt"
 COLUMNS = ["timestamp", "session", "attempt", "round", "event", "method", "seed", "position", "seconds", "cost",
            "python_version", "numpy_version", "git_commit"]
 

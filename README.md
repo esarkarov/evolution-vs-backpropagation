@@ -77,7 +77,7 @@ These are tuning results, **not** the official Part B comparison. Limitations:
 - The EA search covered 18 of 324 combinations; the backprop grid was covered fully.
 - Neither winner is clearly better than its runner-up.
 
-Protocol: [docs/protocols/tuning.md](docs/protocols/tuning.md). Log of every run: [results/tuning.csv](results/tuning.csv).
+Protocol: [docs/protocols/tuning.md](docs/protocols/tuning.md). Log of every run: [results/tuning/tuning.csv](results/tuning/tuning.csv).
 
 ## Part B results
 
@@ -100,7 +100,7 @@ The test set was evaluated once, on the 30 kept networks of each method.
 
 Limitations: validation accuracy is used both to stop and select and to define success, and the tuning limitations above carry over.
 
-Protocol: [docs/protocols/part_b.md](docs/protocols/part_b.md). Reports: [statistics](results/part_b_report.txt), [timing](results/part_b_timing_report.txt), [test set](results/part_b_test_report.txt). Figures: [figures/](figures/).
+Protocol: [docs/protocols/part_b.md](docs/protocols/part_b.md). Reports: [statistics](results/part_b/part_b_report.txt), [timing](results/part_b/part_b_timing_report.txt), [test set](results/part_b/part_b_test_report.txt). Figures: [figures/](figures/).
 
 ## Part C results
 
@@ -132,7 +132,7 @@ ERT ratio, EA population 1000 over restarts with all 10 run: 0.53 (0.37–0.81);
 
 Limitations: population 200 and 1000 often ended on the budget (20 and 9 of 30 runs), so their failures mean "not reached within about 757 or 150 generations"; validation accuracy is used to stop, select and define success; settings come from 2-4-2; the stuck-run analysis covers one run; population 30 is shared with the main EA runs.
 
-Protocol: [docs/protocols/part_c.md](docs/protocols/part_c.md). Reports: [statistics](results/part_c_report.txt), [stuck run](results/part_c_stuck_report.txt), [pilot](results/part_c_pilot_report.txt). Figures: `figures/part_c_*`.
+Protocol: [docs/protocols/part_c.md](docs/protocols/part_c.md). Reports: [statistics](results/part_c/part_c_report.txt), [stuck run](results/part_c/part_c_stuck_report.txt), [pilot](results/part_c/pilot/part_c_pilot_report.txt). Figures: `figures/part_c/part_c_*`.
 
 ## Part D results
 
@@ -147,7 +147,7 @@ Protocol: [docs/protocols/part_c.md](docs/protocols/part_c.md). Reports: [statis
 | Reference: Part B backpropagation, tanh (not rerun) | 20/20 (0.83–1.00) | 17.4 (14.4–20.6) | 0.995 / 0.990 | 0.995 / 0.985 |
 | Reference: Part B EA, tanh (not rerun) | 20/20 (0.83–1.00) | 3,694 (2,997–4,447) | 0.990 / 0.990 | 0.995 / 0.985 |
 
-The test set was evaluated once, on the 20 kept networks per method, after all results were committed. The tanh reference rows quote Part B's saved test accuracies for seeds 0–19 (`results/part_d_test_reference.txt`); they were not evaluated again. In every row the kept network is the one with the best validation accuracy.
+The test set was evaluated once, on the 20 kept networks per method, after all results were committed. The tanh reference rows quote Part B's saved test accuracies for seeds 0–19 (`results/part_d/part_d_test_reference.txt`); they were not evaluated again. In every row the kept network is the one with the best validation accuracy.
 
 **Which weights change:** backpropagation with the true derivative changes only `Who` and `bo`; `Wih` and `bh` stay exactly at their initial values (verified in all 20 seeds, also for the frozen control). The EA can change all 22 weights. Median L2 movement from the start (seeds changed of 20; the EA start is the nearest member of the initial population, a proxy and not ancestry):
 
@@ -158,7 +158,7 @@ The test set was evaluated once, on the 20 kept networks per method, after all r
 | Backpropagation, tanh, frozen | 0 (0/20) | 0 (0/20) | 170.9 (20/20) | 2.00 (20/20) |
 | Backpropagation, step, straight-through | 97.2 (20/20) | 6.27 (20/20) | 6.72 (20/20) | 1.53 (20/20) |
 
-**Finite-difference check:** the loss is piecewise constant in `Wih` and `bh`, so central differences there are 0 (0 of 12 parameters nonzero for seeds 0–4), which matches the zero gradient but carries no information. At a constructed threshold crossing the difference is 1.9e2, 1.9e4 and 1.9e6 for steps 1e-3, 1e-5 and 1e-7, growing as 1/step. The output-layer check (`Who`, `bo`) is valid, with a largest difference of 2.4e-10 (`results/part_d_checks.txt`).
+**Finite-difference check:** the loss is piecewise constant in `Wih` and `bh`, so central differences there are 0 (0 of 12 parameters nonzero for seeds 0–4), which matches the zero gradient but carries no information. At a constructed threshold crossing the difference is 1.9e2, 1.9e4 and 1.9e6 for steps 1e-3, 1e-5 and 1e-7, growing as 1/step. The output-layer check (`Who`, `bo`) is valid, with a largest difference of 2.4e-10 (`results/part_d/part_d_checks.txt`).
 
 **Hypotheses** (written before the runs; `docs/protocols/part_d.md`; seeds 0–19):
 
@@ -175,7 +175,7 @@ Verified properties, not hypotheses: step backpropagation and the frozen control
 
 Limitations: validation accuracy is used to stop, select and define success; the settings come from tanh 2-4-2 and were not retuned for step networks, so the comparison measures these settings, not each method's best case (only the straight-through learning rate was tuned, over three values); the EA movement is a proxy; 20 seeds give wide intervals (EA 13/20 has an exact interval of 0.41–0.85); the frozen control differs from step backpropagation in the hidden features (tanh against step) as well as in the output weights, so it isolates the effect of the nonlinearity only roughly; the test accuracy of the step EA on 200 points has a resolution of 0.005.
 
-Protocol: [docs/protocols/part_d.md](docs/protocols/part_d.md). Reports: [statistics](results/part_d_report.txt), [gradient checks](results/part_d_checks.txt), [test set](results/part_d_test_report.txt), [tanh test reference](results/part_d_test_reference.txt), [straight-through tuning](results/part_d_ste_tuning_report.txt). Figures: `figures/part_d_*`.
+Protocol: [docs/protocols/part_d.md](docs/protocols/part_d.md). Reports: [statistics](results/part_d/part_d_report.txt), [gradient checks](results/part_d/part_d_checks.txt), [test set](results/part_d/part_d_test_report.txt), [tanh test reference](results/part_d/part_d_test_reference.txt), [straight-through tuning](results/part_d/ste_tuning/part_d_ste_tuning_report.txt). Figures: `figures/part_d/part_d_*`.
 
 ## Reproducing the results
 
@@ -297,7 +297,7 @@ set "NEECAI_OUTPUT="
 
 - `part_d.py main` needs the finished pilot and the straight-through tuning summary, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run.
 - `part_d_stats.py`, `part_d_checks.py`, `part_d_movement.py` and `part_d_figures.py` read the Part B runs for the tanh reference rows; set `NEECAI_SOURCE` to a folder holding them if the output folder does not.
-- **`part_d_test.py` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `part_d_test_reference.py` only quotes Part B's saved test accuracies and needs `results/part_b_test.csv` in the source folder.
+- **`part_d_test.py` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `part_d_test_reference.py` only quotes Part B's saved test accuracies and needs `results/part_b/part_b_test.csv` in the source folder.
 - Reproducing must not lead to any change of setting, seed or selection.
 
 On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).

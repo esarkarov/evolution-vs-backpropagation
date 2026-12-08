@@ -17,11 +17,11 @@ LABELS = dict(bp="Backpropagation, single run", ea30="EA, population 30", ea200=
               ea1000="EA, population 1000", restart_all="Backpropagation, 10 restarts (all 10 run)",
               restart_first="Backpropagation, 10 restarts (stop at first success)")
 RATIOS = (("ea200", "restart_all"), ("ea1000", "restart_all"), ("ea200", "restart_first"), ("ea1000", "restart_first"))
-SUMMARY = common.RESULTS / "part_c_summary.csv"
-COMPARISON = common.RESULTS / "part_c_comparison.csv"
-GROUP_TABLE = common.RESULTS / "part_c_groups.csv"
-FAILED = common.RESULTS / "part_c_failed_runs.csv"
-REPORT = common.RESULTS / "part_c_report.txt"
+SUMMARY = common.RESULTS / "part_c" / "part_c_summary.csv"
+COMPARISON = common.RESULTS / "part_c" / "part_c_comparison.csv"
+GROUP_TABLE = common.RESULTS / "part_c" / "part_c_groups.csv"
+FAILED = common.RESULTS / "part_c" / "part_c_failed_runs.csv"
+REPORT = common.RESULTS / "part_c" / "part_c_report.txt"
 
 
 def seed_of(row):

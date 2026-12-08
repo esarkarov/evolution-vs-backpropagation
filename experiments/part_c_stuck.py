@@ -18,11 +18,11 @@ FLAT = 1e-6
 SATURATED = 0.95
 PARALLEL_DEGREES = 15.0
 BARRIER = 1e-6
-SUMMARY = common.RESULTS / "part_c_stuck_summary.csv"
-HESSIAN = common.RESULTS / "part_c_stuck_hessian.csv"
-LINES = common.RESULTS / "part_c_stuck_lines.csv"
-CURVES = common.RESULTS / "part_c_stuck_line_curves.csv"
-REPORT = common.RESULTS / "part_c_stuck_report.txt"
+SUMMARY = common.RESULTS / "part_c" / "part_c_stuck_summary.csv"
+HESSIAN = common.RESULTS / "part_c" / "part_c_stuck_hessian.csv"
+LINES = common.RESULTS / "part_c" / "part_c_stuck_lines.csv"
+CURVES = common.RESULTS / "part_c" / "part_c_stuck_line_curves.csv"
+REPORT = common.RESULTS / "part_c" / "part_c_stuck_report.txt"
 
 
 def flatten(P):

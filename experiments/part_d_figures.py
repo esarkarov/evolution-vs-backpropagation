@@ -15,7 +15,7 @@ from matplotlib.colors import ListedColormap, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-FIGURES = common.OUTPUT / "figures"
+FIGURES = common.OUTPUT / "figures" / "part_d"
 ECDF = "part_d_ecdf"
 MOVEMENT = "part_d_movement"
 BOUNDARY = "part_d_boundaries"

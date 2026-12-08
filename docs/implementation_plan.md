@@ -75,7 +75,7 @@ Full protocol: `docs/protocols/tuning.md`.
 - [x] Decision boundary of one network per method
 - [x] Test accuracy of the 30 kept networks per method, once: median and minimum
 - [x] Wall-clock time as a secondary measure (reported with the slow-round warning)
-- [x] Conclusion sentence: how many times cheaper, with both success rates (in `results/part_b_report.txt`)
+- [x] Conclusion sentence: how many times cheaper, with both success rates (in `results/part_b/part_b_report.txt`)
 - [ ] Write the Part B report section
 - [ ] Another member reviews the `part-b` branch
 
@@ -96,7 +96,7 @@ Note for the report: backprop checks validation every 3 cost units, the EA every
 
 - [x] Copy to `project_mlp_step.py` and `project_ea_step.py`
 - [x] Use the step function in the hidden layer and its true derivative in `gradients`
-- [x] Explain why the finite-difference check is not meaningful (`results/part_d_checks.txt`)
+- [x] Explain why the finite-difference check is not meaningful (`results/part_d/part_d_checks.txt`)
 - [x] 20 seeds per method; validation and test accuracy (test set evaluated once)
 - [x] Record how far each weight group moves
 - [x] Control: tanh network with a frozen hidden layer
