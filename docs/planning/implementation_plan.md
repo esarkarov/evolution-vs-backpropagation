@@ -2,7 +2,7 @@
 
 **Deadline:** December 15, 2026 (Moodle). **Our target:** submit on December 14.
 
-Related documents: `NEECAI_final_project.pdf` (official, highest priority), `proposal.md` (strategy and reasoning). This file covers the steps, order and status.
+Related documents: `docs/assignment/NEECAI_final_project.pdf` (official, highest priority), `proposal.md` (strategy and reasoning). This file covers the steps, order and status.
 
 ## Overview
 
@@ -29,12 +29,12 @@ Related documents: `NEECAI_final_project.pdf` (official, highest priority), `pro
 - Every reported number and figure comes from a script in `experiments/`.
 - Run `python check_solution.py` after any change to the project files.
 - Commit after each stage.
-- Layout: protocols in `docs/protocols/`, scripts in `experiments/<part>/` run from the project folder with `python -m experiments.<part>.<script>`, results in `results/<part>/` and figures in `figures/<part>/`. See `docs/index.md`; old paths are in `docs/migration_map.md`.
+- Layout: protocols in `docs/protocols/`, scripts in `experiments/<part>/` run from the project folder with `python -m experiments.<part>.<script>`, results in `results/<part>/` and figures in `figures/<part>/`. See `docs/index.md`; old paths are in `docs/archive/migration_map.md`.
 
 ## Stage 0: Repository setup
 
 - [x] Make the GitHub repository private and add group members
-- [x] Add the original starter files to `docs/starter/`
+- [x] Add the original starter files to `docs/assignment/starter/`
 - [x] Create `.venv` and run `pip install -r requirements.txt`
 - [x] Run `python check_solution.py` and commit the baseline
 
