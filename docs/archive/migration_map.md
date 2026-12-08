@@ -130,3 +130,35 @@ Generated from the Git history between the tag `before-restructure` and the rest
 - `docs/proposal.md` section 6 describes the layout as originally planned (flat `experiments/`). It is a planning document and was not changed.
 - `experiments/part_d/test_reference.py` has no command-line options, so running it with `-h` runs it. It refuses to overwrite its output (exclusive create).
 - Commands: run from the project folder as `python -m experiments.<part>.<script>`, for example `python -m experiments.part_d.run main`.
+
+# Documentation restructure
+
+The second restructure moved documentation only. Every move is a `git mv`; the contents of moved files are unchanged except for the path mentions listed under "Edited in place". The first section above describes the earlier restructure and keeps the paths of that time.
+
+## Moved files
+
+| Old path | New path |
+| --- | --- |
+| `docs/NEECAI_final_project.pdf` | `docs/assignment/NEECAI_final_project.pdf` |
+| `docs/starter/check_solution.py` | `docs/assignment/starter/check_solution.py` |
+| `docs/starter/moons_splits.npz` | `docs/assignment/starter/moons_splits.npz` |
+| `docs/starter/project_ea.py` | `docs/assignment/starter/project_ea.py` |
+| `docs/starter/project_mlp.py` | `docs/assignment/starter/project_mlp.py` |
+| `docs/proposal.md` | `docs/planning/proposal.md` |
+| `docs/implementation_plan.md` | `docs/planning/implementation_plan.md` |
+| `docs/migration_map.md` | `docs/archive/migration_map.md` |
+
+## New files
+
+- `docs/methods.md` (from the Methods section of `README.md`)
+- `docs/results.md` (from the results sections of `README.md`)
+- `docs/reproducing.md` (from the Quick run and Reproducing sections of `README.md`)
+- `docs/repository_layout.md` (from the Repository layout section of `README.md`)
+
+## Edited in place
+
+- `README.md`: shortened to a front page; the removed text moved to the new files above.
+- `CLAUDE.md`: doc paths updated, one rule added.
+- `docs/index.md`: rewritten for the new structure.
+- `docs/planning/implementation_plan.md`: three path mentions updated.
+- `docs/protocols/*.md`: one dated addendum line appended; the text above it is unchanged.
