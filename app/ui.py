@@ -16,7 +16,7 @@ def guard(function, *arguments):
 
 
 def table(rows):
-    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.dataframe(rows, hide_index=True, width="stretch")
 
 
 def image(relative, caption):
