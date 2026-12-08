@@ -63,6 +63,7 @@ ERT is the expected running time in cost units. All tables, intervals, hypothese
 - [docs/decisions.md](docs/decisions.md): dated log of design and protocol decisions
 - [docs/glossary.md](docs/glossary.md): terms used in the project
 - [docs/submission_checklist.md](docs/submission_checklist.md): steps before submitting
+- [docs/demo.md](docs/demo.md): the Streamlit demo for the video
 - [docs/protocols/](docs/protocols/): protocols written before the runs
 
 ## Rules we follow

@@ -13,6 +13,7 @@
 | `docs/decisions.md` | Dated log of design and protocol decisions, with links to where each is recorded. |
 | `docs/glossary.md` | Definitions of the terms used in the project. |
 | `docs/submission_checklist.md` | Unticked checklist for the zip, the clean-clone check and the deadlines. |
+| `docs/demo.md` | How to install and run the Streamlit demo, what each tab shows, and expected live-run times. |
 | `docs/repository_layout.md` | Files and folders, and the conventions for `experiments/`, `results/` and `figures/`. |
 | `docs/assignment/NEECAI_final_project.pdf` | The assignment. |
 | `docs/assignment/starter/` | Original starter files. |
