@@ -48,7 +48,7 @@ def show():
     metrics = ui.guard(headline)
     if metrics:
         for column, (label, value, help_text) in zip(st.columns(3), metrics):
-            column.metric(label, value, help=help_text)
+            column.metric(label, value)
             column.caption(help_text)
     st.subheader("The two methods")
     parsed = ui.guard(ui.methods)

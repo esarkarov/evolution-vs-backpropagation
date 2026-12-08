@@ -5,98 +5,143 @@ import plots
 import ui
 
 TIMEOUT = 180
-FIGURES = (("figures/part_c/part_c_ecdf.png", "Cost to target, all methods."),
-           ("figures/part_c/part_c_stuck_curve.png", "The stuck run: loss and validation accuracy against cost."),
-           ("figures/part_c/part_c_stuck_boundary.png", "The stuck run: hidden boundaries and hidden space."),
-           ("figures/part_c/part_c_stuck_line.png", "Loss along straight lines to solved networks."))
+PANEL = "c"
+
+
+def job(seed):
+    return dict(kind="bp", activation="tanh", hidden=2, seed=seed)
+
+
+def presets():
+    stuck = int(ui.kv("results/part_c/part_c_stuck_summary.csv")["seed"])
+    solved = int(ui.csv("results/part_c/part_c_stuck_lines.csv")[0]["solved_seed"])
+    return solved, stuck
 
 
 def main_table():
+    return [{"Method": r["label"], "Reached target": f"{r['successes']}/{r['units']}",
+             "Success rate (95% interval)": f"{data.number(r['success_rate'], 2)} ({data.interval(r['rate_low'], r['rate_high'], 2)})",
+             "Expected running time": data.number(r["ert"], 0)} for r in ui.csv("results/part_c/part_c_summary.csv")]
+
+
+def stuck_metrics():
+    kv = ui.kv("results/part_c/part_c_stuck_summary.csv")
+    seed = int(kv["seed"])
+    saved = data.find(ui.csv("results/part_c/part_c.csv"), stage="main", config="bp", seed=seed, status="ok")
+    saturation = " / ".join(f"{float(kv[f'hidden_{i}_share_saturated']) * 100:.1f}%" for i in (1, 2))
+    return seed, [("Validation accuracy", data.number(saved["best_valid_acc"])),
+                  ("Gradient norm", data.number(kv["gradient_norm"])),
+                  ("Saturated hidden units", saturation),
+                  ("Negative Hessian eigenvalues", kv["hessian_negative"])]
+
+
+def hypotheses():
     rows = []
-    for r in data.read_csv("results/part_c/part_c_summary.csv"):
-        rows.append({"Method": r["label"], "Seeds": r["seeds"], "Success": f"{r['successes']}/{r['units']}",
-                     "Success rate, exact 95%": f"{data.number(r['success_rate'], 2)} ({data.interval(r['rate_low'], r['rate_high'], 2)})",
-                     "ERT (cost units)": data.number(r["ert"], 0),
-                     "ERT bootstrap 95%": data.interval(r["ert_low"], r["ert_high"], 0)})
+    for line in ui.lines("results/part_c/part_c_report.txt"):
+        stripped = line.strip()
+        if stripped[:1] == "H" and stripped[1:2].isdigit() and ": " in stripped:
+            text, verdict = stripped.rsplit(": ", 1)
+            rows.append({"Hypothesis": text, "Verdict": verdict})
+    for line in ui.lines("results/part_c/part_c_stuck_report.txt"):
+        if line.startswith("H6"):
+            rows.append({"Hypothesis": "H6 (exploratory): the stuck run's hidden boundaries are nearly parallel and "
+                                       "every tested line has a loss barrier",
+                         "Verdict": "not held" if line.rstrip().endswith("not held.") else "held"})
     return rows
 
 
-def ratios():
-    labels = {r["entry"]: r["label"] for r in data.read_csv("results/part_c/part_c_summary.csv")}
-    return [{"Numerator": labels[r["numerator"]], "Denominator": labels[r["denominator"]],
-             "ERT ratio": data.number(r["ert_ratio"], 2), "Bootstrap 95%": data.interval(r["ci_low"], r["ci_high"], 2)}
-            for r in data.read_csv("results/part_c/part_c_comparison.csv")]
-
-
-def stuck_numbers():
-    kv = data.read_kv("results/part_c/part_c_stuck_summary.csv")
-    lines = data.read_csv("results/part_c/part_c_stuck_lines.csv")
+def barrier_text():
+    lines = ui.csv("results/part_c/part_c_stuck_lines.csv")
     blocked = sum(1 for line in lines if line["no_barrier"] == "False")
-    return [{"Quantity": "Stuck run seed", "Value": kv["seed"]},
-            {"Quantity": "Training loss", "Value": data.number(kv["loss"])},
-            {"Quantity": "Gradient norm", "Value": data.number(kv["gradient_norm"])},
-            {"Quantity": "Hidden unit 1, share of points saturated", "Value": data.number(kv["hidden_1_share_saturated"])},
-            {"Quantity": "Hidden unit 2, share of points saturated", "Value": data.number(kv["hidden_2_share_saturated"])},
-            {"Quantity": "Hessian: negative eigenvalues", "Value": kv["hessian_negative"]},
-            {"Quantity": "Hessian: near zero / positive", "Value": f"{kv['hessian_near_zero']} / {kv['hessian_positive']}"},
-            {"Quantity": "Angle between hidden boundaries (degrees)", "Value": data.number(kv["boundary_angle_degrees"], 1)},
-            {"Quantity": "Straight lines to solved networks with a loss barrier", "Value": f"{blocked} of {len(lines)}"}]
+    return f"A loss barrier lies on {blocked} of {len(lines)} straight lines from the stuck network to solved networks."
 
 
-def saved_run(seed):
-    rows = data.read_csv("results/part_c/part_c.csv")
-    return data.find(rows, stage="main", config="bp", seed=seed, status="ok")
+def stuck_curve_png():
+    stuck_seed = int(ui.kv("results/part_c/part_c_stuck_summary.csv")["seed"])
+    solved_seed = int(ui.csv("results/part_c/part_c_stuck_lines.csv")[0]["solved_seed"])
+    return ((f"Stuck run (seed {stuck_seed})", ui.history(f"results/part_c/runs/bp_seed{stuck_seed}.npz")),
+            (f"Solved run (seed {solved_seed})", ui.history(f"results/part_c/runs/bp_seed{solved_seed}.npz")))
 
 
-def live_panel():
-    st.subheader("Live: one backpropagation run on 2-2-2")
-    st.caption("A demonstration, not an official run. A run that fails ends by patience with validation accuracy "
-               "below the target; it can take about half a minute.")
-    seed = st.slider("Seed", 0, 29, 0, key="c_seed")
-    job = dict(kind="bp", activation="tanh", hidden=2, seed=seed)
-    if st.button("Run backpropagation on 2-2-2", key="c_run"):
-        ui.cached_run(job, TIMEOUT)
-    result = ui.cached_result(job)
-    if not result:
+def live_result(solved, stuck):
+    state = ui.shown(PANEL)
+    if not state:
         return
+    seed, (result,) = state
     if not result["ok"]:
-        st.error(result["error"])
+        ui.failure(result)
         return
-    left, right = st.columns(2)
-    left.pyplot(plots.accuracy_curves({"Backpropagation": result}))
-    split = ui.guard(data.points)
-    if split:
-        right.pyplot(plots.boundary(result, split, "Kept network, 2-2-2"))
+    cells = st.columns(4)
+    cells[0].metric("Validation accuracy", data.number(result["best_valid_accuracy"]))
+    cells[1].metric("Cost", f"{result['cost']:,}")
+    cells[2].metric("Outcome", "reached target" if result["success"] else "stuck")
+    cells[3].metric("Wall time", f"{result['seconds']:.1f} s")
     if result["success"]:
-        st.success(f"Reached the target: validation accuracy {data.number(result['valid_accuracy'])} at cost {result['cost']:,}.")
+        st.success(f"Seed {seed} reached the target at cost {result['cost']:,}.")
     else:
-        st.error(f"Stuck: stopped by {result['stop_reason']} at cost {result['cost']:,} with best validation accuracy "
+        st.error(f"Seed {seed} is stuck: it stopped by {result['stop_reason']} at validation accuracy "
                  f"{data.number(result['best_valid_accuracy'])}.")
-    st.write(f"Wall time {result['seconds']:.1f} s.")
-    saved = ui.guard(saved_run, seed)
-    if saved:
-        st.caption(f"Saved Part C run for seed {seed}: success {saved['success']}, cost {int(saved['cost_spent']):,}, "
-                   f"best validation accuracy {data.number(saved['best_valid_acc'])}, stop {saved['stop_reason']} "
-                   f"({'identical' if int(saved['cost_spent']) == result['cost'] else 'different'} cost).")
+    curve, boundary = st.columns([7, 5])
+    with curve:
+        ui.show_figure(plots.accuracy_curves({"Backpropagation": result}))
+    points = ui.guard(ui.split)
+    if points:
+        with boundary:
+            ui.show_figure(plots.boundary(result, points, "Kept network"), ui.SMALL_WIDTH)
+
+
+def controls(solved, stuck):
+    cells = st.columns([2, 2, 2, 1, 3])
+    if cells[0].button(f"Run solved seed ({solved})", key="c_solved", disabled=ui.busy()):
+        ui.request(PANEL, solved, [job(solved)], TIMEOUT)
+    if cells[1].button(f"Run stuck seed ({stuck})", key="c_stuck", disabled=ui.busy()):
+        ui.request(PANEL, stuck, [job(stuck)], TIMEOUT)
+    seed = cells[3].number_input("Seed", 0, 29, solved, key="c_seed", label_visibility="collapsed")
+    if cells[2].button("Run this seed", key="c_run", disabled=ui.busy()):
+        ui.request(PANEL, int(seed), [job(int(seed))], TIMEOUT)
+    cells[4].caption("Wait: about 1 s for a solved seed, about 15 s for a stuck one.")
 
 
 def show():
-    st.header("Part C: the harder 2-2-2 network")
-    st.caption("Part B settings, not retuned. Read from results/part_c/.")
-    st.subheader("Main results")
+    st.caption("A harder network with only two hidden units. Backpropagation often gets stuck; "
+               "we compare it with a bigger EA population and with restarts.")
+    pair = ui.guard(presets)
+    if pair:
+        controls(*pair)
+        live_result(*pair)
+    stuck = ui.guard(stuck_metrics)
+    if stuck:
+        st.markdown(f"##### The saved stuck run (seed {stuck[0]})")
+        for cell, (label, value) in zip(st.columns(4), stuck[1]):
+            cell.metric(label, value)
+    st.markdown("##### Main results")
     rows = ui.guard(main_table)
     if rows:
         ui.table(rows)
-    st.subheader("ERT ratios, EA over restarts")
-    rows = ui.guard(ratios)
-    if rows:
-        ui.table(rows)
-    live_panel()
-    st.subheader("The stuck run")
-    rows = ui.guard(stuck_numbers)
-    if rows:
-        ui.table(rows)
-    st.caption("A barrier on a straight line does not prove that no downhill path exists "
-               "(results/part_c/part_c_stuck_report.txt).")
-    for relative, caption in FIGURES:
-        ui.image(relative, caption)
+    runs, groups, summary = (ui.guard(ui.csv, f"results/part_c/{name}.csv") for name in
+                             ("part_c", "part_c_groups", "part_c_summary"))
+    left, right = st.columns(2)
+    with left:
+        if runs and groups and summary:
+            ui.show_static("ecdf_part_c", runs, groups, summary, width=ui.HALF_WIDTH)
+            st.caption("Share of runs (or restart groups) at the target, by cost.")
+            ui.larger_view("figures/part_c/part_c_ecdf.png")
+    with right:
+        pair_runs = ui.guard(stuck_curve_png)
+        if pair_runs:
+            ui.show_static("stuck_curve", *pair_runs, width=ui.HALF_WIDTH)
+            st.caption("The stuck run stays below the target; the solved run reaches it.")
+            ui.larger_view("figures/part_c/part_c_stuck_curve.png")
+    with st.expander("Hypotheses"):
+        rows = ui.guard(hypotheses)
+        if rows:
+            ui.table(rows)
+    with st.expander("Details"):
+        text = ui.guard(barrier_text)
+        if text:
+            st.write(text)
+        st.caption("A barrier on a straight line does not prove that no downhill path exists. "
+                   "Sources: results/part_c/part_c_summary.csv, part_c_stuck_summary.csv, part_c_stuck_lines.csv, "
+                   "part_c_report.txt, part_c_stuck_report.txt.")
+        ui.saved_image("figures/part_c/part_c_stuck_boundary.png", ui.HALF_WIDTH)
+        ui.saved_image("figures/part_c/part_c_stuck_line.png", ui.HALF_WIDTH)
