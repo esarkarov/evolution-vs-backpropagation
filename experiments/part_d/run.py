@@ -313,7 +313,7 @@ def pilot(workers):
     if PILOT_REPORT.exists():
         print(PILOT_REPORT.read_text(encoding="utf-8"))
         return
-    import part_d_movement
+    from experiments.part_d import movement as part_d_movement
     repro = {c: reproduces(c, PILOT_SEEDS[0], PILOT_RUNS) for c in PILOT_CONFIGS}
     for c, same in repro.items():
         part_b.append_row(PILOT_LOG, LOG_COLUMNS, dict(timestamp=part_b.timestamp(), stage="pilot_repro", config=c,
