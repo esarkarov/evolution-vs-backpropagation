@@ -124,6 +124,6 @@ Runs: `python -m experiments.part_d.run main`. Statistics: `python -m experiment
 
 ## Numbers in results.md that could not be traced to a file
 
-- "about 757 or 150 generations" (Part C limitations): the report gives the median generations at the stop, 756 for population 200 and 97 for population 1000, in [part_c_report.txt](../results/part_c/part_c_report.txt). The figures 757 and 150 do not appear in any saved file.
+- "about 757 or 150 generations" (Part C limitations): not in any result file. It is stated in the protocol, [protocols/part_c.md](protocols/part_c.md) ("Setup", about 150 generations at population 1000; addendum 2026-12-07 for "about 757 or 150"), as budget arithmetic. The report gives the median generations at the stop, 756 for population 200 and 97 for population 1000, in [part_c_report.txt](../results/part_c/part_c_report.txt).
 - "97-98% of points" (Part C stuck run): the report gives the shares 0.977 and 0.967 for the two hidden units; the range is their rounding.
 - The tuning limitations "18 of 324 combinations" and "18 of 18" come from the protocol text, not from a script or result file.
