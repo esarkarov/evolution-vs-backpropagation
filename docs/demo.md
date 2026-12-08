@@ -21,19 +21,23 @@ From the project folder:
 streamlit run app/app.py --browser.gatherUsageStats false
 ```
 
-The app opens in the browser. To run without opening a browser, add `--server.headless true`.
+The app opens in the browser. To run without opening a browser, add `--server.headless true`. Start it from the project folder: `.streamlit/config.toml` there sets the light theme and the minimal toolbar for recording.
 
-## Tabs
+## Layout
 
-| Tab | What it shows | Reads |
-| --- | --- | --- |
-| Overview | The question, the settings table of both methods, the cost definition, the tuned settings and where each result comes from | `docs/methods.md`, `results/tuning/tuning_summary.csv` |
-| Live comparison | Backpropagation and the EA on 2-4-2 for a seed 0-29: validation accuracy against cost (log axis), the boundary of each kept network with train and validation points, cost, success, wall time, and the saved Part B run of the same seed | `moons_splits.npz` (train and validation only), `results/part_b/part_b.csv`, `part_b_comparison.csv` |
-| Part B | Success, ERT with bootstrap intervals, cost distribution, test accuracy as saved, rough wall time | `results/part_b/`, `figures/part_b/` |
-| Part C (2-2-2) | Main results table, ERT ratios, a live backpropagation run on 2-2-2 that shows whether it gets stuck, and the stuck-run numbers and figures | `results/part_c/`, `figures/part_c/` |
-| Part D (step neurons) | Results table, why a step gives backpropagation zero gradient in the hidden layer, the measured movement table, and a live step-EA run | `results/part_d/`, `figures/part_d/` |
+The page is wide and light, and every tab is meant to fit one screen at 1080p. Each tab has one or two sentences of introduction, short captions and an expander labelled "Details" for anything longer. Figures have a fixed size (700 px wide for the main figures, 600 px when two sit side by side, 330 px for decision boundaries); the "Larger view" expander under a figure shows the saved figure from the experiment scripts at 900 px.
 
-Every number on the result tabs is read from the saved files; if a file is missing, the tab shows a message naming it. The mapping of each reported number to its script and file is in [traceability.md](traceability.md).
+| Tab | What it shows |
+| --- | --- |
+| Overview | The question, three headline numbers (Part B cost ratio, Part C success of single-run backpropagation against the EA with population 1000, Part D success of the step EA) and the settings table of both methods. |
+| Live comparison | Seed box and one button that runs backpropagation and the EA on the same seed. Shows cost, validation accuracy, success and wall time of each method, one sentence comparing them, the validation-accuracy curve against cost (log axis) and the two decision boundaries side by side. |
+| Part B | Success, expected running time with interval, median cost and test accuracy in one table; the cost distribution. Statistics and timing are under "Details". |
+| Part C (2-2-2) | Buttons "Run solved seed (13)" and "Run stuck seed (0)", a seed box, the live result, the saved stuck-run numbers, the main results table, and two figures: cost distribution and stuck run against solved run. Hypothesis verdicts are in an expander. |
+| Part D (step neurons) | Why backpropagation cannot change the hidden layer, the results table, the weight-movement chart and a live step-EA panel with buttons for a succeeding seed (0) and a failing seed (1). Gradient checks are under "Details". |
+
+Every number on the tabs is read from the saved files under `results/` (and `moons_splits.npz` for the train and validation points only); if a file is missing, the tab shows a message naming it. The mapping of each reported number to its script and file is in [traceability.md](traceability.md).
+
+The cost distribution, weight-movement and stuck-run curve charts are drawn by the app from the saved results; the official figures are the files in `figures/`, made by the experiment scripts, and are shown under "Larger view".
 
 ## How live runs work
 
@@ -44,18 +48,18 @@ Every number on the result tabs is read from the saved files; if a file is missi
 
 ## Expected live-run times
 
-Measured on this computer on 2026-12-08, including starting the worker process (one run each, one thread):
+Measured on this computer on 2026-12-08, including starting the worker process (one run each, one thread). The app shows the same waits next to the buttons.
 
 | Live run | Seed | Time |
 | --- | --- | --- |
-| Part B backpropagation, 2-4-2 | 0 | 0.3 s |
-| Part B EA, 2-4-2 | 0 and 5 | 0.5 s and 0.6 s |
-| Part C backpropagation, 2-2-2, reaches the target | 13 | 0.7 s |
-| Part C backpropagation, 2-2-2, gets stuck | 0 and 1 | 14.8 s and 13.8 s |
-| Part D step EA, reaches the target | 0, 2 and 3 | 0.3 s to 0.5 s |
-| Part D step EA, does not reach the target | 1 | 4.8 s |
+| Live comparison, backpropagation | 0 | 0.2 s |
+| Live comparison, EA | 0 | 0.5 s |
+| Part C backpropagation, solved seed | 13 | 0.7 s |
+| Part C backpropagation, stuck seed | 0 | 15.5 s |
+| Part D step EA, succeeding seed | 0 | 0.4 s |
+| Part D step EA, failing seed | 1 | 4.8 s |
 
-Runs that fail go on until the patience limit, so they take longer. Times depend on the computer and its load.
+Runs that fail go on until the patience limit, so they take longer. While a run is in progress all run buttons are disabled and a message is shown; a run that does not finish within its timeout is stopped and the app shows a short message. Times depend on the computer and its load.
 
 ## Smoke test
 
@@ -63,4 +67,4 @@ Runs that fail go on until the patience limit, so they take longer. Times depend
 python -m unittest discover -s app -p test_smoke.py
 ```
 
-It loads every tab without errors, runs the Part B live buttons, checks that the worker sees no test rows, that a timeout stops the worker, that the app code does not name the test split, that a missing file gives a message, and that `results/` and `figures/` are unchanged.
+It loads every tab without errors, runs the live comparison and the Part C and Part D presets, checks that buttons are disabled while a run is in progress, that a timeout gives a short message and no traceback, that the worker sees no test rows, that the app code does not name the test split, that a missing file gives a message, that every figure is at most 6.5 x 3.8 inches and no taller than 420 px on screen, and that `results/` and `figures/` are unchanged.
