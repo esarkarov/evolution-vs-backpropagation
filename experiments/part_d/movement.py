@@ -1,11 +1,11 @@
-import common
+from experiments import common
 
 import argparse
 
 import numpy as np
 
-import part_b
-import part_d
+from experiments.part_b import run as part_b
+from experiments.part_d import run as part_d
 
 GROUPS = ("Wih", "bh", "Who", "bo")
 SLICES = dict(Wih=slice(0, 8), bh=slice(8, 12), Who=slice(12, 20), bo=slice(20, 22))

@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import sys
@@ -6,10 +6,10 @@ import sys
 import numpy as np
 from scipy.stats import binomtest
 
-import part_b
-import part_d
-import part_d_movement
-import stats
+from experiments.part_b import run as part_b
+from experiments.part_d import run as part_d
+from experiments.part_d import movement as part_d_movement
+from experiments.part_b import stats
 
 RUNS = 20
 TARGET = 0.99

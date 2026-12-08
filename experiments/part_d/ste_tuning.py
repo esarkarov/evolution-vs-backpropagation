@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import sys
@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-import part_b
-import part_d
+from experiments.part_b import run as part_b
+from experiments.part_d import run as part_d
 
 LEARNING_RATES = (0.03, 0.1, 0.3)
 SEEDS = range(100, 110)

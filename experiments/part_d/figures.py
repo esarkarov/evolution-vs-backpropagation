@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import tempfile
@@ -6,11 +6,11 @@ from pathlib import Path
 
 import numpy as np
 
-import figures
-import part_d
-import part_d_movement
-import part_d_stats
-from figures import GRID, INK, plt
+from experiments.part_b import figures
+from experiments.part_d import run as part_d
+from experiments.part_d import movement as part_d_movement
+from experiments.part_d import stats as part_d_stats
+from experiments.part_b.figures import GRID, INK, plt
 from matplotlib.colors import ListedColormap, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch

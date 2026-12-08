@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import tempfile
@@ -14,8 +14,8 @@ from matplotlib.colors import ListedColormap, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-import part_b
-import stats
+from experiments.part_b import run as part_b
+from experiments.part_b import stats
 
 FIGURES = common.OUTPUT / "figures" / "part_b"
 CHOSEN = common.RESULTS / "part_b" / "part_b_boundary_runs.csv"

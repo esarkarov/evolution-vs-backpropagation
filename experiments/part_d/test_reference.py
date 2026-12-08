@@ -1,10 +1,10 @@
-import common
+from experiments import common
 
 import csv
 
 import numpy as np
 
-import part_d
+from experiments.part_d import run as part_d
 
 SOURCE = common.RESULTS / "part_b" / "part_b_test.csv"
 OUTPUT = common.RESULTS / "part_d" / "part_d_test_reference.txt"

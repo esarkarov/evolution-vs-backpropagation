@@ -1,13 +1,13 @@
-import common
+from experiments import common
 
 import argparse
 
 import numpy as np
 from scipy.stats import binomtest
 
-import part_b
-import part_c
-import stats
+from experiments.part_b import run as part_b
+from experiments.part_c import run as part_c
+from experiments.part_b import stats
 
 TARGET = 0.99
 RUNS_PER_ENTRY = 30

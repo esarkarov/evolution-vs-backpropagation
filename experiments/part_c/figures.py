@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import tempfile
@@ -6,13 +6,13 @@ from pathlib import Path
 
 import numpy as np
 
-import figures
-import part_b
-import part_c
-import part_c_stats
-import part_c_stuck
-import stats
-from figures import INK, MUTED, GRID, plt
+from experiments.part_b import figures
+from experiments.part_b import run as part_b
+from experiments.part_c import run as part_c
+from experiments.part_c import stats as part_c_stats
+from experiments.part_c import stuck_run as part_c_stuck
+from experiments.part_b import stats
+from experiments.part_b.figures import INK, MUTED, GRID, plt
 from matplotlib.colors import ListedColormap, to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch

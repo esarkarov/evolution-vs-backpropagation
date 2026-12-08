@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import csv

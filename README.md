@@ -200,10 +200,10 @@ The rule that the test set is used once is a procedural rule for our own run. Th
 ### Self-tests on made-up data
 
 ```bat
-python experiments\stats.py selftest
-python experiments\timing.py selftest
-python experiments\figures.py selftest --out "%TEMP%\part_b_figures"
-python experiments\test_eval.py selftest
+python -m experiments.part_b.stats selftest
+python -m experiments.part_b.timing selftest
+python -m experiments.part_b.figures selftest --out "%TEMP%\part_b_figures"
+python -m experiments.part_b.test_eval selftest
 ```
 
 ### Rebuild from the saved runs, without training
@@ -211,11 +211,11 @@ python experiments\test_eval.py selftest
 ```bat
 set "NEECAI_SOURCE=."
 set "NEECAI_OUTPUT=..\neecai_rebuild"
-python experiments\tune.py report
-python experiments\stats.py
-python experiments\timing.py report
-python experiments\figures.py
-python experiments\test_eval.py
+python -m experiments.tuning.run report
+python -m experiments.part_b.stats
+python -m experiments.part_b.timing report
+python -m experiments.part_b.figures
+python -m experiments.part_b.test_eval
 set "NEECAI_SOURCE="
 set "NEECAI_OUTPUT="
 ```
@@ -227,24 +227,24 @@ The last script evaluates the saved networks on the test set again, to reproduce
 ```bat
 set "NEECAI_SOURCE="
 set "NEECAI_OUTPUT=..\neecai_rerun"
-python experiments\tune.py 0
-python experiments\tune.py 1
-python experiments\tune.py 2
-python experiments\tune.py repro
-python experiments\tune.py freeze
-python experiments\tune.py report
-python experiments\part_b.py
-python experiments\stats.py
-python experiments\timing.py
-python experiments\figures.py
-python experiments\test_eval.py
+python -m experiments.tuning.run 0
+python -m experiments.tuning.run 1
+python -m experiments.tuning.run 2
+python -m experiments.tuning.run repro
+python -m experiments.tuning.run freeze
+python -m experiments.tuning.run report
+python -m experiments.part_b.run
+python -m experiments.part_b.stats
+python -m experiments.part_b.timing
+python -m experiments.part_b.figures
+python -m experiments.part_b.test_eval
 set "NEECAI_OUTPUT="
 ```
 
 - Run the commands one at a time and stop if one reports an error.
-- `tune.py`, `part_b.py` and `timing.py` skip work already logged in the output folder, so an interrupted command can be run again.
+- `experiments.tuning.run`, `experiments.part_b.run` and `experiments.part_b.timing` skip work already logged in the output folder, so an interrupted command can be run again.
 - **Timing depends on the machine and its load**, so wall times and the accepted rounds will differ. Run it on an idle, plugged-in computer.
-- **`test_eval.py` comes last and refuses to run if any of its three output files exists** in the output folder, or if an earlier output is missing there. With Git, it also refuses if anything is uncommitted.
+- **`experiments.part_b.test_eval` comes last and refuses to run if any of its three output files exists** in the output folder, or if an earlier output is missing there. With Git, it also refuses if anything is uncommitted.
 - Reproducing must not lead to any change of setting, seed or selection.
 
 ### Rerun Part C
@@ -254,19 +254,19 @@ Part C runs in its own process, after the Part B steps. It reads only code and d
 ```bat
 set "NEECAI_SOURCE="
 set "NEECAI_OUTPUT=..\neecai_rerun_c"
-python experiments\part_c.py selftest
-python experiments\part_c_stats.py selftest
-python experiments\part_c_stuck.py selftest
-python experiments\part_c_figures.py selftest --out ..\neecai_selftest_c
-python experiments\part_c.py pilot
-python experiments\part_c.py main
-python experiments\part_c_stats.py
-python experiments\part_c_stuck.py
-python experiments\part_c_figures.py
+python -m experiments.part_c.run selftest
+python -m experiments.part_c.stats selftest
+python -m experiments.part_c.stuck_run selftest
+python -m experiments.part_c.figures selftest --out ..\neecai_selftest_c
+python -m experiments.part_c.run pilot
+python -m experiments.part_c.run main
+python -m experiments.part_c.stats
+python -m experiments.part_c.stuck_run
+python -m experiments.part_c.figures
 set "NEECAI_OUTPUT="
 ```
 
-- `part_c.py main` needs the finished pilot and its report, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run. The 420 runs take a long time, and about 32 MB of run files are written.
+- `experiments.part_c.run main` needs the finished pilot and its report, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run. The 420 runs take a long time, and about 32 MB of run files are written.
 - Part C reports no wall time, so parallel runs are fine.
 
 ### Rerun Part D
@@ -276,28 +276,28 @@ Part D runs in its own process. It reads only code and data. The two copies `pro
 ```bat
 set "NEECAI_SOURCE="
 set "NEECAI_OUTPUT=..\neecai_rerun_d"
-python experiments\part_d.py selftest
-python experiments\part_d_stats.py selftest
-python experiments\part_d_movement.py selftest
-python experiments\part_d_checks.py selftest
-python experiments\part_d_figures.py selftest --out ..\neecai_selftest_d
-python experiments\part_d_ste_tuning.py selftest
-python experiments\part_d_test.py selftest
-python experiments\part_d.py pilot
-python experiments\part_d_ste_tuning.py
-python experiments\part_d.py main
-python experiments\part_d_stats.py
-python experiments\part_d_checks.py
-python experiments\part_d_movement.py
-python experiments\part_d_figures.py
-python experiments\part_d_test.py
-python experiments\part_d_test_reference.py
+python -m experiments.part_d.run selftest
+python -m experiments.part_d.stats selftest
+python -m experiments.part_d.movement selftest
+python -m experiments.part_d.checks selftest
+python -m experiments.part_d.figures selftest --out ..\neecai_selftest_d
+python -m experiments.part_d.ste_tuning selftest
+python -m experiments.part_d.test_eval selftest
+python -m experiments.part_d.run pilot
+python -m experiments.part_d.ste_tuning
+python -m experiments.part_d.run main
+python -m experiments.part_d.stats
+python -m experiments.part_d.checks
+python -m experiments.part_d.movement
+python -m experiments.part_d.figures
+python -m experiments.part_d.test_eval
+python -m experiments.part_d.test_reference
 set "NEECAI_OUTPUT="
 ```
 
-- `part_d.py main` needs the finished pilot and the straight-through tuning summary, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run.
-- `part_d_stats.py`, `part_d_checks.py`, `part_d_movement.py` and `part_d_figures.py` read the Part B runs for the tanh reference rows; set `NEECAI_SOURCE` to a folder holding them if the output folder does not.
-- **`part_d_test.py` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `part_d_test_reference.py` only quotes Part B's saved test accuracies and needs `results/part_b/part_b_test.csv` in the source folder.
+- `experiments.part_d.run main` needs the finished pilot and the straight-through tuning summary, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run.
+- `experiments.part_d.stats`, `experiments.part_d.checks`, `experiments.part_d.movement` and `experiments.part_d.figures` read the Part B runs for the tanh reference rows; set `NEECAI_SOURCE` to a folder holding them if the output folder does not.
+- **`experiments.part_d.test_eval` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `experiments.part_d.test_reference` only quotes Part B's saved test accuracies and needs `results/part_b/part_b_test.csv` in the source folder.
 - Reproducing must not lead to any change of setting, seed or selection.
 
 On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).
@@ -311,10 +311,13 @@ On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (
 | `project_mlp_step.py`, `project_ea_step.py` | Part D copies with a step in the hidden layer |
 | `check_solution.py` | Provided self-check |
 | `moons_splits.npz` | Provided data: 600 train, 200 validation, 200 test |
-| `experiments/` | Protocols and experiment scripts |
-| `results/` | Run logs, summaries and saved runs |
-| `figures/` | Figures made by the experiment scripts |
-| `docs/` | Assignment PDF, proposal, implementation plan, original starter files |
+| `experiments/common.py` | Shared helpers |
+| `experiments/tuning/`, `part_b/`, `part_c/`, `part_d/` | Experiment scripts, run as `python -m experiments.<part>.<script>` |
+| `results/<part>/` | Logs, summaries and reports; `runs/` saved runs, `pilot/`, `ste_tuning/` (Part D) |
+| `figures/<part>/` | Figures made by the experiment scripts |
+| `docs/` | Assignment PDF, proposal, implementation plan, `index.md`, `migration_map.md`, `protocols/`, original starter files |
+
+Every command runs from the project folder. See [docs/index.md](docs/index.md) for the full map and [docs/migration_map.md](docs/migration_map.md) for the old paths.
 
 ## Rules we follow
 

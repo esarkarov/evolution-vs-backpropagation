@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import hashlib
@@ -14,9 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
-import part_b
-import part_d_variants as variants
-import tune
+from experiments.part_b import run as part_b
+from experiments.part_d import variants
+from experiments.tuning import run as tune
 
 HIDN = 4
 INDIVIDUAL_SIZE = 22
@@ -147,7 +147,7 @@ def selected_ste_lr(path=None):
     path = path or SOURCE_STE_TUNING_SUMMARY
     chosen = [r for r in part_b.read_rows(path) if r["selected"] == "1"]
     if len(chosen) != 1:
-        sys.exit(f"run the straight-through tuning first: python experiments/part_d_ste_tuning.py ({path})")
+        sys.exit(f"run the straight-through tuning first: python -m experiments.part_d.ste_tuning ({path})")
     return float(chosen[0]["lr"])
 
 
@@ -330,7 +330,7 @@ def main(workers):
     commit = guard()
     done = completed(PILOT_LOG, "pilot")
     if len(done) < len(PILOT_CONFIGS) * len(PILOT_SEEDS) or not PILOT_REPORT.exists():
-        sys.exit("run the pilot first: python experiments/part_d.py pilot")
+        sys.exit("run the pilot first: python -m experiments.part_d.run pilot")
     tasks = all_tasks("main", OFFICIAL_SEEDS, RUNS, commit, CONFIGS, selected_ste_lr())
     errors = execute(tasks, workers, LOG)
     if errors:

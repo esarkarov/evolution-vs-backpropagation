@@ -1,13 +1,13 @@
-import common
+from experiments import common
 
 import argparse
 import itertools
 
 import numpy as np
 
-import part_b
-import part_c
-import part_c_stats
+from experiments.part_b import run as part_b
+from experiments.part_c import run as part_c
+from experiments.part_c import stats as part_c_stats
 
 PARAMS = ("Wih", "bh", "Who", "bo")
 SOLVED_COUNT = 3

@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import platform
@@ -9,8 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-import part_b
-import stats
+from experiments.part_b import run as part_b
+from experiments.part_b import stats
 
 ROUNDS = 5
 EXTRA_ROUNDS = 5

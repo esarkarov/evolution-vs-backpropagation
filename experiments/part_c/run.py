@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 import json
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-import part_b
-import tune
+from experiments.part_b import run as part_b
+from experiments.tuning import run as tune
 
 HIDN = 2
 INDIVIDUAL_SIZE = 12
@@ -235,7 +235,7 @@ def main(workers):
     commit = part_b.guard()
     done = completed(PILOT_LOG, "pilot")
     if len(done) < len(PILOT_CONFIGS) * len(PILOT_SEEDS) or not PILOT_REPORT.exists():
-        sys.exit("run the pilot first: python experiments/part_c.py pilot")
+        sys.exit("run the pilot first: python -m experiments.part_c.run pilot")
     tasks = official_tasks("main", CONFIGS, lambda c: CONFIGS[c]["seeds"], RUNS, commit)
     errors = execute(tasks, workers, LOG)
     if errors:

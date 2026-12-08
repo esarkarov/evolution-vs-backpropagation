@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import argparse
 from math import erfc, sqrt
@@ -6,7 +6,7 @@ from math import erfc, sqrt
 import numpy as np
 from scipy.stats import mannwhitneyu
 
-import part_b
+from experiments.part_b import run as part_b
 
 TARGET = 0.99
 RUN_COUNT = 30

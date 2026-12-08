@@ -1,4 +1,4 @@
-import common
+from experiments import common
 
 import csv
 import json
@@ -11,7 +11,7 @@ from datetime import datetime
 
 import numpy as np
 
-import tune
+from experiments.tuning import run as tune
 
 TAG = common.FROZEN_TAG
 PINNED = tuple(common.FROZEN_SHA256)

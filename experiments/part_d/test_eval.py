@@ -1,16 +1,16 @@
-import common
+from experiments import common
 
 import argparse
 import sys
 
 import numpy as np
 
-import part_b
-import part_d
-import part_d_checks
-import part_d_figures
-import part_d_movement
-import part_d_stats
+from experiments.part_b import run as part_b
+from experiments.part_d import run as part_d
+from experiments.part_d import checks as part_d_checks
+from experiments.part_d import figures as part_d_figures
+from experiments.part_d import movement as part_d_movement
+from experiments.part_d import stats as part_d_stats
 
 OUTPUT = common.RESULTS / "part_d" / "part_d_test.csv"
 SUMMARY = common.RESULTS / "part_d" / "part_d_test_summary.csv"
