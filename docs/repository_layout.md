@@ -20,4 +20,4 @@ Every command runs from the project folder. See [docs/index.md](index.md) for th
 - `experiments/<part>/` holds the scripts of one part (`tuning`, `part_b`, `part_c`, `part_d`). Run them from the project folder as `python -m experiments.<part>.<script>`.
 - `results/<part>/` holds the logs, summaries and reports of one part. `runs/` holds the saved runs, `pilot/` the pilot, and `ste_tuning/` the straight-through tuning (Part D).
 - `figures/<part>/` holds the figures of one part.
-- Results and figures are written only by the scripts. Existing outputs are never overwritten; see [reproducing.md](reproducing.md).
+- Results and figures are written only by the scripts. Existing outputs are never overwritten; see [reproducing.md](guides/reproducing.md).

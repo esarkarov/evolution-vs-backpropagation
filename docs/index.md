@@ -6,14 +6,14 @@
 | --- | --- |
 | `README.md` | Front page: status, quick start, key results, rules, team. |
 | `docs/index.md` | This map. |
-| `docs/methods.md` | Methods, cost, stopping rules, seed ranges, Part D step copies. |
-| `docs/results.md` | Tuning, Part B, C and D results, hypotheses, limitations, links to saved reports. |
-| `docs/reproducing.md` | Setup, self-tests, rebuild and rerun commands for every part. |
-| `docs/traceability.md` | Every number in `results.md` with the script that produces it and the file it is read from. |
-| `docs/decisions.md` | Dated log of design and protocol decisions, with links to where each is recorded. |
-| `docs/glossary.md` | Definitions of the terms used in the project. |
-| `docs/submission_checklist.md` | Unticked checklist for the zip, the clean-clone check and the deadlines. |
-| `docs/demo.md` | How to install and run the Streamlit demo, what each tab shows, and expected live-run times. |
+| `docs/reference/methods.md` | Methods, cost, stopping rules, seed ranges, Part D step copies. |
+| `docs/reference/results.md` | Tuning, Part B, C and D results, hypotheses, limitations, links to saved reports. |
+| `docs/guides/reproducing.md` | Setup, self-tests, rebuild and rerun commands for every part. |
+| `docs/reference/traceability.md` | Every number in `results.md` with the script that produces it and the file it is read from. |
+| `docs/reference/decisions.md` | Dated log of design and protocol decisions, with links to where each is recorded. |
+| `docs/reference/glossary.md` | Definitions of the terms used in the project. |
+| `docs/guides/submission_checklist.md` | Unticked checklist for the zip, the clean-clone check and the deadlines. |
+| `docs/guides/demo.md` | How to install and run the Streamlit demo, what each tab shows, and expected live-run times. |
 | `docs/repository_layout.md` | Files and folders, and the conventions for `experiments/`, `results/` and `figures/`. |
 | `docs/assignment/NEECAI_final_project.pdf` | The assignment. |
 | `docs/assignment/starter/` | Original starter files. |
@@ -39,7 +39,7 @@ From the project folder, with the virtual environment active, use the module for
 python -m experiments.part_d.run selftest
 ```
 
-`docs/reproducing.md` lists every command in order.
+`docs/guides/reproducing.md` lists every command in order.
 
 ## The test set
 

@@ -50,21 +50,21 @@ The checker should end with `All checks passed.`
 | D | Backpropagation, step, true derivative | 0/20 success |
 | D | EA, step | 13/20 success |
 
-ERT is the expected running time in cost units. All tables, intervals, hypotheses and limitations: [docs/results.md](docs/results.md).
+ERT is the expected running time in cost units. All tables, intervals, hypotheses and limitations: [docs/reference/results.md](docs/reference/results.md).
 
 ## Documentation
 
 - [docs/index.md](docs/index.md): map of all documentation
-- [docs/methods.md](docs/methods.md): methods, cost, stopping rules, seeds
-- [docs/results.md](docs/results.md): all results
-- [docs/reproducing.md](docs/reproducing.md): how to reproduce the results
+- [docs/reference/methods.md](docs/reference/methods.md): methods, cost, stopping rules, seeds
+- [docs/reference/results.md](docs/reference/results.md): all results
+- [docs/guides/reproducing.md](docs/guides/reproducing.md): how to reproduce the results
 - [docs/repository_layout.md](docs/repository_layout.md): files and folders
-- [docs/traceability.md](docs/traceability.md): every reported number with its script and source file
-- [docs/decisions.md](docs/decisions.md): dated log of design and protocol decisions
-- [docs/glossary.md](docs/glossary.md): terms used in the project
-- [docs/submission_checklist.md](docs/submission_checklist.md): steps before submitting
-- [docs/demo.md](docs/demo.md): the Streamlit demo for the video
-- [docs/protocols/](docs/protocols/): protocols written before the runs
+- [docs/reference/traceability.md](docs/reference/traceability.md): every reported number with its script and source file
+- [docs/reference/decisions.md](docs/reference/decisions.md): dated log of design and protocol decisions
+- [docs/reference/glossary.md](docs/reference/glossary.md): terms used in the project
+- [docs/guides/submission_checklist.md](docs/guides/submission_checklist.md): steps before submitting
+- [docs/guides/demo.md](docs/guides/demo.md): the Streamlit demo for the video
+- [docs/protocols/](docs/protocols): protocols written before the runs
 
 ## Rules we follow
 

@@ -1,6 +1,6 @@
 # Submission checklist
 
-Nothing below is done yet. Tick a box only after doing the step and checking the result. Stage 8 of [planning/implementation_plan.md](planning/implementation_plan.md) lists the same steps in short.
+Nothing below is done yet. Tick a box only after doing the step and checking the result. Stage 8 of [planning/implementation_plan.md](../planning/implementation_plan.md) lists the same steps in short.
 
 ## Deadlines
 
@@ -16,7 +16,7 @@ Nothing below is done yet. Tick a box only after doing the step and checking the
 - [ ] `experiments/` with every script that produces a reported number or figure.
 - [ ] `results/`.
 - [ ] `figures/`.
-- [ ] `docs/`, including [protocols/](protocols/), [traceability.md](traceability.md) and [reproducing.md](reproducing.md).
+- [ ] `docs/`, including [protocols/](../protocols), [traceability.md](../reference/traceability.md) and [reproducing.md](reproducing.md).
 - [ ] `README.md`.
 - [ ] Report PDF, at most 6 pages plus appendix.
 - [ ] Demo files, if we decide to include them.
@@ -39,7 +39,7 @@ Nothing below is done yet. Tick a box only after doing the step and checking the
 ## Report and numbers
 
 - [ ] Every table and figure states its number of seeds.
-- [ ] Every number in the report is in [results.md](results.md) and traces to a file ([traceability.md](traceability.md)).
+- [ ] Every number in the report is in [results.md](../reference/results.md) and traces to a file ([traceability.md](../reference/traceability.md)).
 - [ ] Limitations are stated, including that validation accuracy is used for stopping, selection and success.
 
 ## Upload

@@ -35,7 +35,7 @@ The page is wide and light, and every tab is meant to fit one screen at 1080p. E
 | Part C (2-2-2) | Buttons "Run solved seed (13)" and "Run stuck seed (0)", a seed box, the live result, the saved stuck-run numbers, the main results table, and two figures: cost distribution and stuck run against solved run. Hypothesis verdicts are in an expander. |
 | Part D (step neurons) | Why backpropagation cannot change the hidden layer, the results table, the weight-movement chart and a live step-EA panel with buttons for a succeeding seed (0) and a failing seed (1). Gradient checks are under "Details". |
 
-Every number on the tabs is read from the saved files under `results/` (and `moons_splits.npz` for the train and validation points only); if a file is missing, the tab shows a message naming it. The mapping of each reported number to its script and file is in [traceability.md](traceability.md).
+Every number on the tabs is read from the saved files under `results/` (and `moons_splits.npz` for the train and validation points only); if a file is missing, the tab shows a message naming it. The mapping of each reported number to its script and file is in [traceability.md](../reference/traceability.md).
 
 The cost distribution, weight-movement and stuck-run curve charts are drawn by the app from the saved results; the official figures are the files in `figures/`, made by the experiment scripts, and are shown under "Larger view".
 

@@ -1,6 +1,6 @@
 # Results
 
-Numbers here come from the scripts in `experiments/` and the files in `results/`. Commands to regenerate them are in [reproducing.md](reproducing.md).
+Numbers here come from the scripts in `experiments/` and the files in `results/`. Commands to regenerate them are in [reproducing.md](../guides/reproducing.md).
 
 ## Tuning results
 
@@ -17,7 +17,7 @@ These are tuning results, **not** the official Part B comparison. Limitations:
 - The EA search covered 18 of 324 combinations; the backprop grid was covered fully.
 - Neither winner is clearly better than its runner-up.
 
-Protocol: [docs/protocols/tuning.md](protocols/tuning.md). Log of every run: [results/tuning/tuning.csv](../results/tuning/tuning.csv).
+Protocol: [docs/protocols/tuning.md](../protocols/tuning.md). Log of every run: [results/tuning/tuning.csv](../../results/tuning/tuning.csv).
 
 ## Part B results
 
@@ -40,7 +40,7 @@ The test set was evaluated once, on the 30 kept networks of each method.
 
 Limitations: validation accuracy is used both to stop and select and to define success, and the tuning limitations above carry over.
 
-Protocol: [docs/protocols/part_b.md](protocols/part_b.md). Reports: [statistics](../results/part_b/part_b_report.txt), [timing](../results/part_b/part_b_timing_report.txt), [test set](../results/part_b/part_b_test_report.txt). Figures: [figures/](../figures/).
+Protocol: [docs/protocols/part_b.md](../protocols/part_b.md). Reports: [statistics](../../results/part_b/part_b_report.txt), [timing](../../results/part_b/part_b_timing_report.txt), [test set](../../results/part_b/part_b_test_report.txt). Figures: [figures/](../../figures).
 
 ## Part C results
 
@@ -72,7 +72,7 @@ ERT ratio, EA population 1000 over restarts with all 10 run: 0.53 (0.37–0.81);
 
 Limitations: population 200 and 1000 often ended on the budget (20 and 9 of 30 runs), so their failures mean "not reached within about 757 or 150 generations"; validation accuracy is used to stop, select and define success; settings come from 2-4-2; the stuck-run analysis covers one run; population 30 is shared with the main EA runs.
 
-Protocol: [docs/protocols/part_c.md](protocols/part_c.md). Reports: [statistics](../results/part_c/part_c_report.txt), [stuck run](../results/part_c/part_c_stuck_report.txt), [pilot](../results/part_c/pilot/part_c_pilot_report.txt). Figures: `figures/part_c/part_c_*`.
+Protocol: [docs/protocols/part_c.md](../protocols/part_c.md). Reports: [statistics](../../results/part_c/part_c_report.txt), [stuck run](../../results/part_c/part_c_stuck_report.txt), [pilot](../../results/part_c/pilot/part_c_pilot_report.txt). Figures: `figures/part_c/part_c_*`.
 
 ## Part D results
 
@@ -115,4 +115,4 @@ Verified properties, not hypotheses: step backpropagation and the frozen control
 
 Limitations: validation accuracy is used to stop, select and define success; the settings come from tanh 2-4-2 and were not retuned for step networks, so the comparison measures these settings, not each method's best case (only the straight-through learning rate was tuned, over three values); the EA movement is a proxy; 20 seeds give wide intervals (EA 13/20 has an exact interval of 0.41–0.85); the frozen control differs from step backpropagation in the hidden features (tanh against step) as well as in the output weights, so it isolates the effect of the nonlinearity only roughly; the test accuracy of the step EA on 200 points has a resolution of 0.005.
 
-Protocol: [docs/protocols/part_d.md](protocols/part_d.md). Reports: [statistics](../results/part_d/part_d_report.txt), [gradient checks](../results/part_d/part_d_checks.txt), [test set](../results/part_d/part_d_test_report.txt), [tanh test reference](../results/part_d/part_d_test_reference.txt), [straight-through tuning](../results/part_d/ste_tuning/part_d_ste_tuning_report.txt). Figures: `figures/part_d/part_d_*`.
+Protocol: [docs/protocols/part_d.md](../protocols/part_d.md). Reports: [statistics](../../results/part_d/part_d_report.txt), [gradient checks](../../results/part_d/part_d_checks.txt), [test set](../../results/part_d/part_d_test_report.txt), [tanh test reference](../../results/part_d/part_d_test_reference.txt), [straight-through tuning](../../results/part_d/ste_tuning/part_d_ste_tuning_report.txt). Figures: `figures/part_d/part_d_*`.
