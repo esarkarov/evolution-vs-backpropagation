@@ -8,10 +8,10 @@ From the project folder, with the virtual environment active (Windows Command Pr
 
 ```bat
 .venv\Scripts\activate.bat
-pip install -r requirements-demo.txt
+pip install -r requirements.txt
 ```
 
-`requirements-demo.txt` adds Streamlit to `requirements.txt`. The experiments and `check_solution.py` do not need it.
+`requirements.txt` includes Streamlit. The experiments and `check_solution.py` do not need it.
 
 ## Run
 
