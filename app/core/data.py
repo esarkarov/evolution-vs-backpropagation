@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SPLITS = ROOT / "moons_splits.npz"
 
 
@@ -21,7 +21,7 @@ def read_kv(relative):
 
 
 def methods_table():
-    lines = path("docs/methods.md").read_text(encoding="utf-8").splitlines()
+    lines = path("docs/reference/methods.md").read_text(encoding="utf-8").splitlines()
     start = next(i for i, line in enumerate(lines) if line.startswith("|"))
     end = start
     while end < len(lines) and lines[end].startswith("|"):

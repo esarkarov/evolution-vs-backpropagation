@@ -1,7 +1,7 @@
 import streamlit as st
 
-import data
-import ui
+from app.core import data
+from app import ui
 
 NAMES = {"bp": "Backpropagation", "ea": "EA"}
 

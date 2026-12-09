@@ -5,13 +5,11 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-APP = Path(__file__).resolve().parent
+APP = Path(__file__).resolve().parents[1]
 ROOT = APP.parent
-sys.path.insert(0, str(APP))
+sys.path.insert(0, str(ROOT))
 
-import data  # noqa: E402
-import plots  # noqa: E402
-import runner  # noqa: E402
+from app.core import data, plots, runner  # noqa: E402
 
 TABS = ["Overview", "Live comparison", "Part B", "Part C (2-2-2)", "Part D (step neurons)"]
 MAX_DISPLAY_HEIGHT = 420
@@ -69,14 +67,14 @@ class AppTests(unittest.TestCase):
         self.assertTrue(all(b.disabled for b in buttons))
 
     def test_timeout_shows_a_message_not_a_traceback(self):
-        import tab_live
-        original = tab_live.TIMEOUT
-        tab_live.TIMEOUT = 0.05
+        from app.tabs import live
+        original = live.TIMEOUT
+        live.TIMEOUT = 0.05
         try:
             at = new_app()
             at.button(key="live_run").click().run()
         finally:
-            tab_live.TIMEOUT = original
+            live.TIMEOUT = original
         self.assertEqual([e.value for e in at.exception], [])
         self.assertTrue(any("did not finish" in e.value for e in at.error))
         self.assertFalse(any("Traceback" in m.value for m in at.markdown))
@@ -95,8 +93,8 @@ class AppTests(unittest.TestCase):
         forbidden = re.compile(r"X_test|y_test|test_set|part_b_test\.csv")
         allowed = ("X_test=np.empty((0, 2))", "y_test=np.empty(0, dtype=train_valid[\"y_train\"].dtype)",
                    "len(module.X_test)")
-        for path in APP.glob("*.py"):
-            if path.name == "test_smoke.py":
+        for path in APP.rglob("*.py"):
+            if "tests" in path.parts:
                 continue
             text = path.read_text(encoding="utf-8")
             for phrase in allowed:
@@ -104,7 +102,7 @@ class AppTests(unittest.TestCase):
             self.assertIsNone(forbidden.search(text), path.name)
 
     def test_missing_file_gives_a_message(self):
-        script = "\n".join(["import sys", f"sys.path.insert(0, {str(APP)!r})", "import data, ui",
+        script = "\n".join(["import sys", f"sys.path.insert(0, {str(ROOT)!r})", "from app.core import data", "from app import ui",
                             "original = data.ROOT", "data.ROOT = data.ROOT / 'does_not_exist'",
                             "try:", "    ui.guard(data.read_csv, 'results/x.csv')",
                             "finally:", "    data.ROOT = original"])

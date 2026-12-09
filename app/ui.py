@@ -1,8 +1,8 @@
 import streamlit as st
 
-import data
-import plots
-import runner
+from app.core import data
+from app.core import plots
+from app.core import runner
 
 BUSY = "busy"
 FIGURE_WIDTH = 700

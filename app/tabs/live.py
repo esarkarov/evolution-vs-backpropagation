@@ -1,8 +1,8 @@
 import streamlit as st
 
-import data
-import plots
-import ui
+from app.core import data
+from app.core import plots
+from app import ui
 
 TIMEOUT = 60
 PANEL = "live"

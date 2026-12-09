@@ -1,7 +1,7 @@
 import streamlit as st
 
-import data
-import ui
+from app.core import data
+from app import ui
 
 SOURCES = [
     ("Tuning", "python -m experiments.tuning.run", "results/tuning/tuning_summary.csv"),
@@ -63,6 +63,6 @@ def show():
         if tuned:
             st.markdown("Tuned settings used in the live runs:")
             ui.table(tuned)
-        st.markdown("Where each result comes from (see docs/traceability.md for the full map):")
+        st.markdown("Where each result comes from (see docs/reference/traceability.md for the full map):")
         ui.table([{"Result": a, "Script": b, "Saved files": c} for a, b, c in SOURCES])
         st.caption("Live runs are demonstrations and are not saved anywhere.")

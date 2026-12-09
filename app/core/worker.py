@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TARGET = 0.99
 MAX_COST = 150_000
 MODULES = {("bp", "tanh"): "project_mlp", ("ea", "tanh"): "project_ea",
