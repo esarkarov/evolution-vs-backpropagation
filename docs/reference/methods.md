@@ -1,6 +1,8 @@
 # Methods
 
-## Methods
+How both methods are set up, how cost is counted, which seeds each part uses and what the Part D copies change.
+
+## Settings
 
 | | Backpropagation | Evolutionary algorithm |
 | --- | --- | --- |

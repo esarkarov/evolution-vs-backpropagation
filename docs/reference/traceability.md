@@ -1,10 +1,6 @@
 # Traceability
 
-Every number in [results.md](results.md) with the script that produces it and the saved file it is read from. Commands run from the project folder; the full command sequences are in [reproducing.md](../guides/reproducing.md). Values were read from the files named in the last column, not from the README.
-
-## Seed ranges
-
-The seed ranges of every part are listed once, in [methods.md](methods.md#seed-ranges). This file does not repeat them.
+Every number in [results.md](results.md) with the script that produces it and the saved file it is read from. Full command sequences: [reproducing.md](../guides/reproducing.md). Seed ranges: [methods.md](methods.md#seed-ranges).
 
 ## Tuning
 

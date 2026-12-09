@@ -31,3 +31,7 @@ A short, dated log of design and protocol decisions. Each entry gives the decisi
 - **The repository was restructured after the results were final.** Scripts moved into `experiments/<part>/`, results and figures into per-part folders, and protocols into `docs/protocols/`. Every move is a `git mv`; the contents of moved results and figures are unchanged, and no setting, seed, rule or result changed. Recorded in [archive/migration_map.md](../archive/migration_map.md) and in the "files moved" addendum of each protocol.
 - **Verification of the restructure, as recorded in the repository:** a rebuild from the saved runs differs from the saved reports only in the recorded commit hash, and figure PDFs differ only in their creation date ([archive/migration_map.md](../archive/migration_map.md), Notes). Generated reports keep their original path texts on purpose so that rebuilt reports stay identical.
 - **The documentation was restructured a second time.** README became a front page and its detail moved to `docs/`. Only paths changed. Recorded in [archive/migration_map.md](../archive/migration_map.md) (second section) and in the addendum of each protocol.
+
+## 2026-12-09 Layout tidy
+
+- **`app/` and `docs/` were reorganised and the documentation shortened; requirements were merged into one file.** Only paths, imports and prose changed; no number, result or protocol text changed. Recorded in [archive/migration_map.md](../archive/migration_map.md) (third section).

@@ -1,13 +1,13 @@
 # Reproducing
 
+Setup, self-tests and the commands to rebuild or rerun every part.
+
 ## Quick run
 
 ```bash
 python project_mlp.py
 python project_ea.py
 ```
-
-Each trains one network with seed 0 and prints train and validation accuracy.
 
 ## Reproducing the results
 
@@ -25,9 +25,7 @@ Windows (Command Prompt), from the project folder, with the virtual environment 
 | `NEECAI_OUTPUT` | Folder that receives `results/` and `figures/` | the project folder |
 | `NEECAI_SOURCE` | Folder whose `results/` holds saved runs and logs to read | the output folder |
 
-Use a new or empty output folder each time. The variables stay set until you clear them or close the window.
-
-The rule that the test set is used once is a procedural rule for our own run. The scripts refuse to overwrite outputs in the output folder, and reproducing into a separate folder is allowed.
+Use a new or empty output folder each time. Reproducing must not change any setting, seed or selection.
 
 ### Self-tests on made-up data
 
@@ -77,7 +75,6 @@ set "NEECAI_OUTPUT="
 - `experiments.tuning.run`, `experiments.part_b.run` and `experiments.part_b.timing` skip work already logged in the output folder, so an interrupted command can be run again.
 - **Timing depends on the machine and its load**, so wall times and the accepted rounds will differ. Run it on an idle, plugged-in computer.
 - **`experiments.part_b.test_eval` comes last and refuses to run if any of its three output files exists** in the output folder, or if an earlier output is missing there. With Git, it also refuses if anything is uncommitted.
-- Reproducing must not lead to any change of setting, seed or selection.
 
 ### Rerun Part C
 
@@ -103,7 +100,7 @@ set "NEECAI_OUTPUT="
 
 ### Rerun Part D
 
-Part D runs in its own process. It reads only code and data. The two copies `project_mlp_step.py` and `project_ea_step.py` are checked by SHA-256 and against the original files (tag `part-d-copies-frozen` with Git). Use a new output folder.
+Part D reads only code and data. The two copies `project_mlp_step.py` and `project_ea_step.py` are checked by SHA-256 and against the original files (tag `part-d-copies-frozen` with Git). Use a new output folder.
 
 ```bat
 set "NEECAI_SOURCE="
@@ -130,6 +127,5 @@ set "NEECAI_OUTPUT="
 - `experiments.part_d.run main` needs the finished pilot and the straight-through tuning summary, runs 6 workers in parallel and logs every run. Run it again to continue an interrupted run.
 - `experiments.part_d.stats`, `experiments.part_d.checks`, `experiments.part_d.movement` and `experiments.part_d.figures` read the Part B runs for the tanh reference rows; set `NEECAI_SOURCE` to a folder holding them if the output folder does not.
 - **`experiments.part_d.test_eval` comes last and refuses to run if its outputs exist**, if an earlier output is missing, or (with Git) if anything is uncommitted. It evaluates the test set once. `experiments.part_d.test_reference` only quotes Part B's saved test accuracies and needs `results/part_b/part_b_test.csv` in the source folder.
-- Reproducing must not lead to any change of setting, seed or selection.
 
 On macOS or Linux, use `/` in paths and `export NEECAI_OUTPUT=../neecai_rerun` (clear with `unset NEECAI_OUTPUT`).
