@@ -162,3 +162,46 @@ The second restructure moved documentation only. Every move is a `git mv`; the c
 - `docs/index.md`: rewritten for the new structure.
 - `docs/planning/implementation_plan.md`: three path mentions updated.
 - `docs/protocols/*.md`: one dated addendum line appended; the text above it is unchanged.
+
+# Layout tidy (2026-12-09)
+
+The third restructure moved `docs/` files into `guides/` and `reference/`, split `app/` into packages and merged the requirements files. Every move is a `git mv`. The first section above describes the first restructure and the second section the documentation restructure; both keep the paths of their time.
+
+## Moved files
+
+| Old path | New path |
+| --- | --- |
+| `docs/reproducing.md` | `docs/guides/reproducing.md` |
+| `docs/demo.md` | `docs/guides/demo.md` |
+| `docs/submission_checklist.md` | `docs/guides/submission_checklist.md` |
+| `docs/methods.md` | `docs/reference/methods.md` |
+| `docs/results.md` | `docs/reference/results.md` |
+| `docs/traceability.md` | `docs/reference/traceability.md` |
+| `docs/decisions.md` | `docs/reference/decisions.md` |
+| `docs/glossary.md` | `docs/reference/glossary.md` |
+| `docs/repository_layout.md` | merged into `docs/index.md` (file deleted) |
+| `requirements-demo.txt` | merged into `requirements.txt` (file deleted) |
+| `app/data.py` | `app/core/data.py` |
+| `app/runner.py` | `app/core/runner.py` |
+| `app/worker.py` | `app/core/worker.py` |
+| `app/plots.py` | `app/core/plots.py` |
+| `app/tab_overview.py` | `app/tabs/overview.py` |
+| `app/tab_live.py` | `app/tabs/live.py` |
+| `app/tab_part_b.py` | `app/tabs/part_b.py` |
+| `app/tab_part_c.py` | `app/tabs/part_c.py` |
+| `app/tab_part_d.py` | `app/tabs/part_d.py` |
+| `app/test_smoke.py` | `app/tests/test_smoke.py` |
+
+## New files
+
+- `app/__init__.py`, `app/core/__init__.py`, `app/tabs/__init__.py`, `app/tests/__init__.py`
+- `report/README.md`
+
+## Edited in place
+
+- `README.md`: shortened; links and demo command updated.
+- `CLAUDE.md`: `docs/results.md` is now `docs/reference/results.md`.
+- `docs/index.md`: now also holds the repository layout.
+- `docs/reference/decisions.md`: one dated entry added.
+- Moved docs: relative links rewritten and prose shortened; no table row, number, verdict or command was removed.
+- `app/`: imports and `ROOT` depth changed; `app/app.py` puts the project folder on `sys.path`. Run the smoke test as `python -m unittest discover -s app/tests -t . -p test_smoke.py`.
