@@ -14,7 +14,7 @@ We train the same small 2-H-2 tanh network on `make_moons` in two ways, with bac
 | C | Harder 2-2-2 network | Experiments done |
 | D | Step neurons in the hidden layer (2-4-2) | Experiments done |
 | Report | PDF, at most 6 pages plus appendix | In progress |
-| Demo | Presentation of the project | Not started |
+| Demo | Presentation of the project | App built; video not recorded |
 
 ## Quick start
 
