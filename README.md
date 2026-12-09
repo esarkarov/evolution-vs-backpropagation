@@ -27,14 +27,7 @@ pip install -r requirements.txt
 python check_solution.py
 ```
 
-macOS or Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python check_solution.py
-```
+On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`, then the same `pip` and `check_solution.py` commands.
 
 The checker should end with `All checks passed.`
 
@@ -54,17 +47,20 @@ ERT is the expected running time in cost units. All tables, intervals, hypothese
 
 ## Documentation
 
-- [docs/index.md](docs/index.md): map of all documentation
-- [docs/reference/methods.md](docs/reference/methods.md): methods, cost, stopping rules, seeds
-- [docs/reference/results.md](docs/reference/results.md): all results
+- [docs/index.md](docs/index.md): map of the documentation and the repository layout
+- [docs/reference/results.md](docs/reference/results.md): all results; [methods](docs/reference/methods.md), [traceability](docs/reference/traceability.md), [decisions](docs/reference/decisions.md), [glossary](docs/reference/glossary.md)
 - [docs/guides/reproducing.md](docs/guides/reproducing.md): how to reproduce the results
-- [docs/repository_layout.md](docs/repository_layout.md): files and folders
-- [docs/reference/traceability.md](docs/reference/traceability.md): every reported number with its script and source file
-- [docs/reference/decisions.md](docs/reference/decisions.md): dated log of design and protocol decisions
-- [docs/reference/glossary.md](docs/reference/glossary.md): terms used in the project
 - [docs/guides/submission_checklist.md](docs/guides/submission_checklist.md): steps before submitting
-- [docs/guides/demo.md](docs/guides/demo.md): the Streamlit demo for the video
-- [docs/protocols/](docs/protocols): protocols written before the runs
+- [docs/protocols/](docs/protocols/part_b.md): protocols written before the runs
+- [report/](report/README.md): the final report PDF (to be added)
+
+## Demo
+
+[docs/guides/demo.md](docs/guides/demo.md) describes the Streamlit demo for the video. From the project folder:
+
+```bat
+streamlit run app/app.py --browser.gatherUsageStats false
+```
 
 ## Rules we follow
 
