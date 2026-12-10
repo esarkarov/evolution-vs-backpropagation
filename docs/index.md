@@ -4,7 +4,7 @@ Map of the documentation and of the repository layout. Run every command from th
 
 | Path | Content |
 | --- | --- |
-| [../README.md](../README.md) | Front page: status, quick start, key results, rules, team. |
+| [../README.md](../README.md) | Front page: status, quick start, key results, rules, use of AI tools. |
 | [guides/](guides/reproducing.md) | `reproducing.md` (all commands), `demo.md` (Streamlit app), `submission_checklist.md`. |
 | [reference/](reference/results.md) | `methods.md`, `results.md`, `traceability.md` (number to script and file), `decisions.md`, `glossary.md`. |
 | [protocols/](protocols/tuning.md) | Protocols written before the runs, with dated addenda: `tuning.md`, `part_b.md`, `part_c.md`, `part_d.md`. |

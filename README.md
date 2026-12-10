@@ -71,10 +71,8 @@ streamlit run app/app.py --browser.gatherUsageStats false
 - Tuning uses seeds 100+; official runs use the seeds set by the assignment.
 - Every reported number and figure comes from a script in this repository.
 
-## Team
-
-| Name | Responsibility |
-| --- | --- |
-| to fill | to fill |
-
 This repository stays private during the course.
+
+## Use of AI tools
+
+Claude (Anthropic) was used as a coding and writing assistant during this project: for drafting and reviewing code, tests, the Streamlit demo and documentation, for analysis code, and for drafting text. All experiments were run by the authors, and the reported numbers come from the saved run logs and the tables produced by the scripts in this repository. The authors reviewed and are responsible for the code and the text.
