@@ -12,19 +12,21 @@ pip install -r requirements.txt
 streamlit run app/app.py --browser.gatherUsageStats false
 ```
 
-Add `--server.headless true` to skip opening a browser. Run from the project folder, where `.streamlit/config.toml` sets the theme.
+Add `--server.headless true` to skip opening a browser. Run from the project folder, where `.streamlit/config.toml` sets the accent colours and the menu.
+
+The theme follows the system setting. To change it, open the menu at the top right and choose System, Light or Dark. Figures keep a white background in both themes.
 
 ## Tabs
 
 | Tab | What it shows |
 | --- | --- |
-| Overview | The question, three headline numbers (Part B cost ratio, Part C single-run backpropagation against the EA with population 1000, Part D step EA) and the settings of both methods. |
-| Live comparison | One button runs backpropagation and the EA on the same seed: cost, validation accuracy, success, wall time, the accuracy curve against cost and both decision boundaries. |
-| Part B | Success, ERT with interval, median cost and test accuracy in one table; the cost distribution. |
-| Part C (2-2-2) | Buttons for the solved seed (13) and the stuck seed (0), a seed box, the saved stuck-run numbers, the results table, two figures. Verdicts are in an expander. |
-| Part D (step neurons) | Why backpropagation cannot change the hidden layer, the results table, the weight-movement chart and a live step-EA panel (succeeding seed 0, failing seed 1). |
+| Overview | The question, three headline numbers (Part B cost ratio, Part C single-run backpropagation against the EA with population 1000, Part D step EA) and the methods table. Expanders hold the tuned settings and the script-to-file table ("Where do these numbers come from?"). |
+| Live comparison | The saved costs and accuracy curves for a seed; one button repeats both methods live and adds both decision boundaries. Wall times are in the details. |
+| Part B | Success, ERT with interval, median cost and test accuracy in one table; the cost distribution; the Mann-Whitney and A12 result in plain words. Wall times and the median-network boundaries are in the details. |
+| Part C (2-2-2) | The results table, the saved stuck run, and a live panel: solved example (seed 13), stuck example (seed 0) or a chosen seed, with one Run button. Hypotheses, the loss-barrier note and the cost distribution are in the details. |
+| Part D (step neurons) | Why backpropagation cannot change the hidden layer, the two main results, how far each weight group moves, and a live step-EA panel (succeeding example seed 0, failing example seed 1, or a chosen seed). Controls, the straight-through bonus, test accuracy and the gradient check are in the details. |
 
-Every number is read from saved files under `results/`; a missing file gives a message naming it. Number-to-script map: [traceability.md](../reference/traceability.md).
+Every result is read from saved files under `results/`, and the methods table from [methods.md](../reference/methods.md); a missing file gives a message naming it. Number-to-script map: [traceability.md](../reference/traceability.md).
 
 ## How live runs work
 

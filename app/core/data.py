@@ -1,4 +1,5 @@
 import csv
+import re
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +27,7 @@ def methods_table():
     end = start
     while end < len(lines) and lines[end].startswith("|"):
         end += 1
-    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines[start:end]]
+    rows = [[cell.strip().replace("`", "") for cell in line.strip().strip("|").split("|")] for line in lines[start:end]]
     header, body = rows[0], rows[2:]
     notes = [line for line in lines[end:] if line.startswith(("Both stop", "**Cost**"))]
     return header, body, notes
@@ -42,15 +43,35 @@ def number(text, digits=3):
         value = float(text)
     except (TypeError, ValueError):
         return text
-    if value != 0 and (abs(value) >= 1e6 or abs(value) < 1e-3):
-        return f"{value:.2e}"
-    if abs(value) >= 100:
-        return f"{value:,.1f}"
+    if value != 0 and abs(value) < 1e-3:
+        return f"{value:.1e}"
     return f"{value:.{digits}f}"
 
 
-def interval(low, high, digits=3):
-    return f"{number(low, digits)} to {number(high, digits)}"
+def cost(text):
+    if text in (None, ""):
+        return "not defined"
+    try:
+        value = float(text)
+    except ValueError:
+        return text
+    return f"{value:,.0f}" if abs(value) >= 100 else f"{value:.1f}"
+
+
+def interval(low, high):
+    return f"{cost(low)} to {cost(high)}"
+
+
+def success(successes, runs, low=None, high=None):
+    share = f"{successes}/{runs}"
+    if low is None or high is None:
+        return share
+    return f"{share} ({float(low) * 100:.0f} to {float(high) * 100:.0f}%)"
+
+
+def seed_limits(text):
+    low, high = text.split("-")
+    return int(low), int(high)
 
 
 def find(rows, **conditions):
@@ -66,3 +87,11 @@ def report_lines(relative):
 
 def history(relative):
     return np.load(path(relative))["history"]
+
+
+def output_layer_check(lines):
+    line = next(line for line in lines if line.startswith("Output layer"))
+    found = re.search(r"\(step [^)]*\): (\d[\d.]*e[+-]\d+)", line)
+    if not found:
+        raise ValueError("no output-layer difference in the checks file")
+    return found.group(1)

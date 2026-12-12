@@ -1,95 +1,140 @@
 import streamlit as st
 
-from app.core import data
-from app.core import plots
 from app import ui
+from app.core import data, plots
 
 TIMEOUT = 120
 PANEL = "d"
-SUCCEEDING, FAILING = 0, 1
+MAIN = {"bp_step": "Backpropagation, step neurons", "ea_step": "EA, step neurons"}
+CONTROLS = {"bp_frozen": "Backpropagation, tanh, hidden layer frozen (control)",
+            "bp_ste": "Backpropagation, step neurons, straight-through gradient (bonus)"}
+REFERENCES = {"tanh_bp": "Backpropagation, tanh (Part B reference)", "tanh_ea": "EA, tanh (Part B reference)"}
 
 
 def job(seed):
     return dict(kind="ea", activation="step", hidden=4, seed=seed)
 
 
-def main_table():
-    tests = {r["config"]: r for r in ui.csv("results/part_d/part_d_test_summary.csv")}
-    rows = []
-    for r in ui.csv("results/part_d/part_d_summary.csv"):
-        test = tests.get(r["entry"])
-        rows.append({"Method": r["label"], "Reached target": f"{r['successes']}/{r['runs']}",
-                     "Success rate (95% interval)": f"{data.number(r['success_rate'], 2)} ({data.interval(r['rate_ci_low'], r['rate_ci_high'], 2)})",
-                     "Expected running time": data.number(r["ert"], 0) if r["ert"] else "not defined",
-                     "Validation accuracy, median": data.number(r["median_valid_acc"]),
-                     "Test accuracy, median": data.number(test["median_test_accuracy"]) if test else "quoted from Part B"})
-    return rows
+def summary():
+    return {r["entry"]: r for r in ui.csv("results/part_d/part_d_summary.csv")}
 
 
-def movement_png():
-    labels = {r["entry"]: r["label"] for r in ui.csv("results/part_d/part_d_summary.csv")}
-    return ui.csv("results/part_d/part_d_movement_summary.csv"), labels
+def metrics():
+    share = {entry: data.success(r["successes"], r["runs"]) for entry, r in summary().items()}
+    bp, ea = share["tanh_bp"], share["tanh_ea"]
+    return [("Success, backpropagation, step neurons", share["bp_step"]),
+            ("Success, EA, step neurons", share["ea_step"]),
+            ("For comparison: tanh network (backpropagation and EA)", bp if bp == ea else f"{bp} and {ea}")]
 
 
-def check_lines():
-    keep = ("Output layer", "  seed", "  step")
-    return "\n".join(line for line in ui.lines("results/part_d/part_d_checks.txt") if line.startswith(keep))
+def results_table(names):
+    rows = summary()
+    return [{"Method": name,
+             "Success": data.success(rows[entry]["successes"], rows[entry]["runs"], rows[entry]["rate_ci_low"],
+                                     rows[entry]["rate_ci_high"]),
+             "Expected running time": data.cost(rows[entry]["ert"]),
+             "Median validation accuracy": data.number(rows[entry]["median_valid_acc"])}
+            for entry, name in names.items()]
 
 
-def live_panel():
-    st.markdown("##### Live: the step EA on one seed")
-    cells = st.columns(3)
-    if cells[0].button(f"Succeeding seed ({SUCCEEDING})", key="d_ok", disabled=ui.busy()):
-        ui.request(PANEL, SUCCEEDING, [job(SUCCEEDING)], TIMEOUT)
-    if cells[1].button(f"Failing seed ({FAILING})", key="d_fail", disabled=ui.busy()):
-        ui.request(PANEL, FAILING, [job(FAILING)], TIMEOUT)
-    seed = cells[2].number_input("Seed", 0, 19, SUCCEEDING, key="d_seed", label_visibility="collapsed")
-    if st.button("Run this seed", key="d_run", disabled=ui.busy()):
-        ui.request(PANEL, int(seed), [job(int(seed))], TIMEOUT)
-    st.caption("Wait: about 1 s for a succeeding seed, about 5 s for a failing one.")
+def movement_rows():
+    return ui.csv("results/part_d/part_d_movement_summary.csv")
+
+
+def control_movement():
+    table = []
+    for group, label in plots.WEIGHT_GROUPS.items():
+        row = {"Weight group": label}
+        for config, name in CONTROLS.items():
+            found = data.find(movement_rows(), config=config, group=group)
+            unchanged = found["seeds_exactly_unchanged"] == found["runs"]
+            row[name] = "0, never changes" if unchanged else data.cost(found["median_l2"])
+        table.append(row)
+    return table
+
+
+def test_sentence():
+    tests = {r["config"]: data.number(r["median_test_accuracy"])
+             for r in ui.csv("results/part_d/part_d_test_summary.csv")}
+    return (f"Median test accuracy with step neurons: {tests['bp_step']} for backpropagation and {tests['ea_step']} "
+            "for the EA.")
+
+
+def check_text():
+    value = data.output_layer_check(ui.lines("results/part_d/part_d_checks.txt"))
+    return (f"In the output layer, the finite-difference check agrees with the gradients to {value}. In the hidden "
+            "layer the check cannot validate anything, because the loss is piecewise constant there (full output: "
+            "results/part_d/part_d_checks.txt).")
+
+
+def presets():
+    rows = [r for r in ui.csv("results/part_d/part_d.csv")
+            if r["stage"] == "main" and r["config"] == "ea_step" and r["status"] == "ok"]
+    good, bad = (min(int(r["seed"]) for r in rows if r["success"] == flag) for flag in ("1", "0"))
+    return good, bad, data.seed_limits(summary()["ea_step"]["seeds"])
+
+
+def live_result():
     state = ui.shown(PANEL)
     if not state:
         return
-    shown_seed, (result,) = state
+    seed, (result,) = state
     if not result["ok"]:
         ui.failure(result)
         return
-    metrics = st.columns(4)
-    metrics[0].metric("Cost", f"{result['cost']:,}")
-    metrics[1].metric("Validation accuracy", data.number(result["best_valid_accuracy"]))
-    metrics[2].metric("Reached target", "yes" if result["success"] else "no")
-    metrics[3].metric("Wall time", f"{result['seconds']:.1f} s")
-    ui.show_figure(plots.accuracy_curves({"EA": result}), 520)
-    with st.expander("Decision boundary"):
-        points = ui.guard(ui.split)
-        if points:
-            ui.show_figure(plots.boundary(result, points, "Kept step network"), ui.SMALL_WIDTH)
+    if result["success"]:
+        st.success(f"Seed {seed} reached the target.")
+    else:
+        st.error(f"Seed {seed} failed: it stopped by {result['stop_reason']} below the target.")
+    ui.live_figures(result, "EA")
+
+
+def live_panel(good, bad, limits):
+    st.subheader("Try it: the EA with step neurons on one seed")
+    seed = ui.example_seed(PANEL, {f"Succeeding example (seed {good})": good, f"Failing example (seed {bad})": bad},
+                           limits)
+    if ui.run_button("Run", PANEL):
+        ui.request(PANEL, seed, [job(seed)], TIMEOUT)
+    live_result()
+
+
+def details():
+    rows = ui.guard(results_table, CONTROLS | REFERENCES)
+    if rows:
+        st.markdown("**Controls and bonus**")
+        ui.table(rows)
+    rows = ui.guard(control_movement)
+    if rows:
+        st.markdown("Median distance each weight group moves from its start:")
+        ui.table(rows)
+    text = ui.guard(test_sentence)
+    if text:
+        st.markdown("**Test accuracy**")
+        st.markdown(text)
+    text = ui.guard(check_text)
+    if text:
+        st.markdown("**Gradient check**")
+        st.markdown(text)
 
 
 def show():
-    st.caption("The hidden neurons are replaced by steps (output -1 or 1), so they have no useful slope.")
-    st.markdown("A step is flat everywhere except at its jump, so its slope is 0 wherever the data lies. "
-                "Backpropagation multiplies the hidden-layer gradient by that slope, so the input-to-hidden weights "
-                "receive exactly zero and never move; only the output weights learn. The EA does not use slopes, "
-                "so it can change every weight.")
-    rows = ui.guard(main_table)
+    ui.statement("With step neurons, backpropagation cannot train the hidden layer, but the EA can.")
+    st.markdown("A step neuron jumps between two values and is flat everywhere else, so its slope is 0. "
+                "Backpropagation multiplies by that slope, so the input-to-hidden weights never change. "
+                "The EA does not use slopes.")
+    numbers = ui.guard(metrics)
+    if numbers:
+        ui.headline(numbers)
+    rows = ui.guard(results_table, MAIN)
     if rows:
         ui.table(rows)
-    chart, live = st.columns([7, 5])
-    with chart:
-        loaded = ui.guard(movement_png)
-        if loaded:
-            ui.show_static("movement", *loaded)
-            st.caption("How far each group of weights moves from its start. A 0 means the weights never changed.")
-            ui.larger_view("figures/part_d/part_d_movement.png")
-    with live:
-        live_panel()
-    with st.expander("Details"):
-        text = ui.guard(check_lines)
-        if text:
-            st.markdown("Finite-difference check of the gradients on the step network:")
-            st.code(text)
-            st.caption("A difference of 0 in the hidden layer matches the zero gradient only because the loss is "
-                       "piecewise constant; the output-layer check is the meaningful one. "
-                       "Sources: results/part_d/part_d_summary.csv, part_d_movement_summary.csv, "
-                       "part_d_test_summary.csv, part_d_checks.txt.")
+    rows = ui.guard(movement_rows)
+    if rows:
+        st.subheader("Which weights can each method change?")
+        ui.show_static("movement", rows)
+        st.caption("For the EA, the distance is measured to the closest member of its first population.")
+    seeds = ui.guard(presets)
+    if seeds:
+        live_panel(*seeds)
+    with ui.more_details():
+        details()

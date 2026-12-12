@@ -1,14 +1,18 @@
+import io
 import re
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
+from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1]
 ROOT = APP.parent
 sys.path.insert(0, str(ROOT))
 
+from app import ui  # noqa: E402
 from app.core import data, plots, runner  # noqa: E402
 
 TABS = ["Overview", "Live comparison", "Part B", "Part C (2-2-2)", "Part D (step neurons)"]
@@ -24,6 +28,13 @@ def new_app():
     return AppTest.from_file(str(APP / "app.py"), default_timeout=180).run()
 
 
+def press(at, panel, example=None):
+    if example:
+        radio = at.radio(key=f"{panel}_example")
+        radio.set_value(next(option for option in radio.options if option.startswith(example))).run()
+    return at.button(key=f"{panel}_run").click().run()
+
+
 def no_problems(test, at):
     test.assertEqual([e.value for e in at.exception], [])
     test.assertEqual([w.value for w in at.warning], [])
@@ -34,21 +45,60 @@ class AppTests(unittest.TestCase):
         at = new_app()
         no_problems(self, at)
         self.assertEqual([t.label for t in at.tabs], TABS)
-        self.assertGreaterEqual(len(at.metric), 10)
-        self.assertGreaterEqual(len(at.dataframe), 5)
+        self.assertEqual(len(at.metric), 15)
+        self.assertGreaterEqual(len(at.table), 8)
+
+    def test_expanders_and_sources_are_not_repeated(self):
+        at = new_app()
+        at.button(key="live_run").click().run()
+        for tab in at.tabs:
+            labels = [e.label for e in tab.expander]
+            expected = ["More details"] + (["Where do these numbers come from?"] if tab.label == "Overview" else [])
+            self.assertEqual(labels, expected, tab.label)
+            for expander in tab.expander:
+                self.assertEqual(len(expander.expander), 0, tab.label)
+        texts = [element.value for element in [*at.markdown, *at.caption]]
+        self.assertFalse(any("Sources:" in text for text in texts))
+
+    def test_numbers_match_the_saved_files(self):
+        at = new_app()
+        values = [m.value for m in at.metric]
+        for expected in ("364x", "17.2 vs 6,263", "0/20", "13/20", "20/20"):
+            self.assertIn(expected, values)
+        shown = " ".join(m.value for m in at.markdown)
+        self.assertIn("2.44e-10", shown)
+        tables = " ".join(t.value.to_string() for t in at.table)
+        self.assertIn("13/20 (41 to 85%)", tables)
+        self.assertIn("init_params", tables)
+        for absent in ("`", "19.0", "4,115"):
+            self.assertNotIn(absent, tables)
+
+    def test_seed_box_only_for_choose_a_seed(self):
+        at = new_app()
+        boxes = lambda: {n.key for n in at.number_input}
+        self.assertEqual(boxes(), {"live_seed"})
+        for panel in ("c", "d"):
+            at.radio(key=f"{panel}_example").set_value("Choose a seed").run()
+            self.assertIn(f"{panel}_seed", boxes())
+        at.number_input(key="d_seed").set_value(2).run()
+        press(at, "d")
+        no_problems(self, at)
+        self.assertTrue(any("Seed 2 reached the target" in s.value for s in at.success))
 
     def test_live_comparison_and_presets_write_nothing(self):
         before = snapshot()
         at = new_app()
         at.button(key="live_run").click().run()
         no_problems(self, at)
-        self.assertTrue(any("times more" in s.value for s in at.success), [s.value for s in at.success])
-        at.button(key="c_solved").click().run()
-        self.assertTrue(any("reached the target" in s.value for s in at.success))
-        at.button(key="c_stuck").click().run()
-        self.assertTrue(any("stuck" in e.value for e in at.error), [e.value for e in at.error])
-        at.button(key="d_ok").click().run()
-        at.button(key="d_fail").click().run()
+        self.assertTrue(any("times as much" in s.value for s in at.success), [s.value for s in at.success])
+        press(at, "c", "Solved example")
+        self.assertTrue(any("Seed 13 reached the target" in s.value for s in at.success))
+        press(at, "c", "Stuck example")
+        self.assertTrue(any("Seed 0 is stuck" in e.value for e in at.error), [e.value for e in at.error])
+        press(at, "d", "Succeeding example")
+        self.assertTrue(any("Seed 0 reached the target" in s.value for s in at.success))
+        press(at, "d", "Failing example")
+        self.assertTrue(any("Seed 1 failed" in e.value for e in at.error), [e.value for e in at.error])
         no_problems(self, at)
         self.assertEqual(snapshot(), before)
 
@@ -56,15 +106,15 @@ class AppTests(unittest.TestCase):
         at = new_app()
         at.button(key="live_run").click().run()
         at.run()
-        self.assertTrue(any("times more" in s.value for s in at.success))
+        self.assertTrue(any("times as much" in s.value for s in at.success))
 
     def test_buttons_are_disabled_while_busy(self):
         at = AppTest.from_file(str(APP / "app.py"), default_timeout=180)
         at.session_state["busy"] = True
         at.run()
-        buttons = [b for b in at.button if b.key in ("live_run", "c_solved", "c_stuck", "c_run", "d_ok", "d_fail", "d_run")]
-        self.assertEqual(len(buttons), 7)
-        self.assertTrue(all(b.disabled for b in buttons))
+        buttons = [b for b in at.button if b.key in ("live_run", "c_run", "d_run")]
+        self.assertEqual(len(buttons), 3)
+        self.assertTrue(all(b.disabled for b in [*buttons, *at.radio, *at.number_input]))
 
     def test_timeout_shows_a_message_not_a_traceback(self):
         from app.tabs import live
@@ -112,34 +162,47 @@ class AppTests(unittest.TestCase):
         self.assertIn("missing", at.warning[0].value)
 
 
+class ConfigTests(unittest.TestCase):
+    def test_menu_and_both_themes_are_available(self):
+        config = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+        self.assertNotEqual(config.get("client", {}).get("toolbarMode", "auto"), "minimal")
+        self.assertEqual(set(config.get("theme", {})) - {"light", "dark"}, set())
+
+
 class FigureTests(unittest.TestCase):
+    def test_saved_figure_is_padded_on_white(self):
+        source = ROOT / "figures" / "part_b" / "part_b_boundaries.png"
+        with Image.open(source) as image, Image.open(io.BytesIO(plots.padded_png(source))) as padded:
+            self.assertEqual(padded.size, (image.width + 2 * plots.PADDING, image.height + 2 * plots.PADDING))
+            self.assertEqual((padded.mode, padded.getpixel((0, 0))), ("RGB", (255, 255, 255)))
+
     def test_every_figure_is_small_and_has_labels(self):
         csv = data.read_csv
         stuck_seed = int(data.read_kv("results/part_c/part_c_stuck_summary.csv")["seed"])
         solved_seed = int(csv("results/part_c/part_c_stuck_lines.csv")[0]["solved_seed"])
         history = lambda seed: data.history(f"results/part_c/runs/bp_seed{seed}.npz")
-        labels = {r["entry"]: r["label"] for r in csv("results/part_d/part_d_summary.csv")}
         run = runner.run_job(dict(kind="ea", activation="tanh", hidden=4, seed=0), 60)
         split = data.points()
         figures = [
-            ("cost curve", plots.accuracy_curves({"Backpropagation": run, "EA": run}), 700),
-            ("boundary", plots.boundary(run, split, "EA"), 330),
-            ("part B ECDF", plots.ecdf_part_b(csv("results/part_b/part_b.csv")), 700),
+            ("cost curve", plots.accuracy_curves({"Backpropagation": run, "EA": run}, 0.99)),
+            ("boundary", plots.boundary({"EA": run}, split)),
+            ("boundary pair", plots.boundary({"Backpropagation": run, "EA": run}, split)),
+            ("part B ECDF", plots.ecdf_part_b(csv("results/part_b/part_b.csv"))),
             ("part C ECDF", plots.ecdf_part_c(csv("results/part_c/part_c.csv"), csv("results/part_c/part_c_groups.csv"),
-                                              csv("results/part_c/part_c_summary.csv")), 600),
+                                              csv("results/part_c/part_c_summary.csv"))),
             ("stuck curve", plots.stuck_curve((f"Stuck run (seed {stuck_seed})", history(stuck_seed)),
-                                              (f"Solved run (seed {solved_seed})", history(solved_seed))), 600),
-            ("movement", plots.movement(csv("results/part_d/part_d_movement_summary.csv"), labels), 700),
+                                              (f"Solved run (seed {solved_seed})", history(solved_seed)), 0.99)),
+            ("movement", plots.movement(csv("results/part_d/part_d_movement_summary.csv"))),
         ]
-        for name, figure, width in figures:
+        for name, figure in figures:
             inches_wide, inches_high = figure.get_size_inches()
             self.assertLessEqual(inches_wide, plots.MAX_WIDTH + 1e-9, name)
             self.assertLessEqual(inches_high, plots.MAX_HEIGHT + 1e-9, name)
-            self.assertLessEqual(plots.displayed_pixels(figure, width)[1], MAX_DISPLAY_HEIGHT, name)
+            self.assertLessEqual(inches_high * ui.PIXELS_PER_INCH, MAX_DISPLAY_HEIGHT, name)
             axis = figure.axes[0]
             self.assertTrue(axis.get_title(), name)
-            self.assertTrue(axis.get_xlabel() or name == "boundary", name)
-            self.assertTrue(axis.get_ylabel() or name == "boundary", name)
+            self.assertTrue(axis.get_xlabel(), name)
+            self.assertTrue(axis.get_ylabel(), name)
             self.assertTrue(axis.get_legend() or figure.legends, name)
 
     def test_oversized_figures_are_refused(self):

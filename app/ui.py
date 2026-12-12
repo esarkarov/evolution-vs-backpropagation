@@ -5,10 +5,9 @@ from app.core import plots
 from app.core import runner
 
 BUSY = "busy"
-FIGURE_WIDTH = 700
-HALF_WIDTH = 600
-SMALL_WIDTH = 330
-LARGE_WIDTH = 900
+CHOOSE = "Choose a seed"
+PIXELS_PER_INCH = 96
+FIGURE_WIDTH = int(plots.MAX_WIDTH * PIXELS_PER_INCH)
 
 
 @st.cache_data
@@ -52,13 +51,26 @@ def guard(function, *arguments):
     return None
 
 
+def target():
+    return float(csv("results/part_b/part_b_comparison.csv")[0]["target"])
+
+
+def statement(text):
+    st.markdown(f"##### {text}")
+
+
+def headline(metrics):
+    for column, (label, value) in zip(st.columns(3), metrics):
+        column.metric(label, value)
+
+
 def table(rows):
-    st.dataframe(rows, hide_index=True, width="stretch")
+    st.table(rows, hide_index=True, width="content")
 
 
-def show_figure(figure, width=FIGURE_WIDTH):
-    pixels = plots.displayed_pixels(figure, width)
-    st.image(plots.to_png(figure), width=pixels[0])
+def show_figure(figure):
+    width = round(figure.get_size_inches()[0] * PIXELS_PER_INCH)
+    st.image(plots.to_png(figure), width=width)
 
 
 @st.cache_data
@@ -66,29 +78,42 @@ def static_png(name, *arguments):
     return plots.to_png(getattr(plots, name)(*arguments))
 
 
-def show_static(name, *arguments, width=FIGURE_WIDTH):
-    st.image(static_png(name, *arguments), width=width)
+def show_static(name, *arguments):
+    st.image(static_png(name, *arguments), width=FIGURE_WIDTH)
 
 
-def saved_image(relative, width):
-    target = data.path(relative)
-    if target.exists():
-        st.image(str(target), width=width)
+@st.cache_data
+def padded_png(path):
+    return plots.padded_png(path)
+
+
+def saved_image(relative):
+    source = data.path(relative)
+    if source.exists():
+        st.image(padded_png(str(source)), width=FIGURE_WIDTH)
     else:
-        st.warning(f"A saved figure is missing: {target}")
+        st.warning(f"A saved figure is missing: {source}")
 
 
-def larger_view(relative):
-    with st.expander("Larger view"):
-        saved_image(relative, LARGE_WIDTH)
+def more_details():
+    return st.expander("More details")
 
 
 def busy():
     return st.session_state.get(BUSY, False)
 
 
-def run_button(label, key):
-    return st.button(label, key=key, disabled=busy())
+def run_button(label, panel):
+    pressed = st.button(label, key=f"{panel}_run", type="primary", disabled=busy())
+    st.session_state.setdefault("slots", {})[panel] = st.empty()
+    return pressed
+
+
+def example_seed(panel, examples, limits):
+    choice = st.radio("Which run?", [*examples, CHOOSE], key=f"{panel}_example", horizontal=True, disabled=busy())
+    if choice != CHOOSE:
+        return examples[choice]
+    return int(st.number_input("Seed", *limits, key=f"{panel}_seed", width=160, disabled=busy()))
 
 
 def request(panel, seed, jobs, timeout):
@@ -101,12 +126,12 @@ def job_key(job):
     return tuple(sorted(job.items()))
 
 
-def process_pending(container):
+def process_pending():
     pending = st.session_state.get("pending")
     if not pending:
         return
     runs = st.session_state.setdefault("runs", {})
-    with container, st.spinner("Running in a separate process..."):
+    with st.session_state["slots"][pending["panel"]], st.spinner("Running in a separate process..."):
         for job in pending["jobs"]:
             runs[job_key(job)] = runner.run_job(job, pending["timeout"])
     st.session_state.setdefault("shown", {})[pending["panel"]] = dict(seed=pending["seed"], jobs=pending["jobs"])
@@ -125,5 +150,14 @@ def shown(panel):
 
 def failure(result):
     st.error("The run did not finish. Try another seed.")
-    with st.expander("Details"):
-        st.write(result.get("error", "unknown error"))
+    st.caption(result.get("error", "unknown error"))
+
+
+def live_figures(result, name):
+    headline([("Validation accuracy", data.number(result["best_valid_accuracy"])), ("Cost", f"{result['cost']:,}"),
+              ("Wall time", f"{result['seconds']:.1f} s")])
+    points = guard(split)
+    with st.container(horizontal=True):
+        if points:
+            show_figure(plots.boundary({"Decision boundary": result}, points))
+        show_figure(plots.accuracy_curves({name: result}, target()))

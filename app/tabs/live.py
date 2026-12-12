@@ -1,80 +1,100 @@
 import streamlit as st
 
-from app.core import data
-from app.core import plots
 from app import ui
+from app.core import data, plots
 
 TIMEOUT = 60
 PANEL = "live"
+NAMES = {"bp": "Backpropagation", "ea": "EA"}
 
 
 def job(kind, seed):
     return dict(kind=kind, activation="tanh", hidden=4, seed=seed)
 
 
-def saved_cost(kind, seed):
-    rows = ui.csv("results/part_b/part_b.csv")
-    return data.find(rows, method=kind, seed=seed, status="ok")["cost_spent"]
+def limits():
+    return data.seed_limits(ui.csv("results/part_b/part_b_summary.csv")[0]["seeds"])
 
 
-def sentence(bp, ea):
+def saved_run(kind, seed):
+    row = data.find(ui.csv("results/part_b/part_b.csv"), method=kind, seed=seed, status="ok")
+    return dict(cost=int(row["cost_spent"]), success=row["success"] == "1",
+                history=ui.history(f"results/part_b/runs/{kind}_seed{seed}.npz"))
+
+
+def saved_pair(seed):
+    return {kind: saved_run(kind, seed) for kind in NAMES}
+
+
+def sentence(pair):
+    bp, ea = pair["bp"], pair["ea"]
     if bp["success"] and ea["success"]:
-        return (f"Backprop reached the target at cost {bp['cost']:,}; the EA needed {ea['cost']:,}, "
-                f"{ea['cost'] / bp['cost']:,.0f} times more.")
-    parts = []
-    for name, result in (("Backprop", bp), ("The EA", ea)):
-        parts.append(f"{name} reached the target at cost {result['cost']:,}" if result["success"]
-                     else f"{name} stopped at cost {result['cost']:,} without reaching the target")
-    return "; ".join(parts) + "."
+        return (f"Backpropagation reached the target at cost {bp['cost']:,}; the EA needed {ea['cost']:,}, "
+                f"{data.cost(ea['cost'] / bp['cost'])} times as much.")
+    return " ".join(f"{NAMES[kind]} {'reached the target' if result['success'] else 'stopped without reaching the target'} "
+                    f"at cost {result['cost']:,}." for kind, result in pair.items())
 
 
-def metrics(column, name, result):
-    column.markdown(f"**{name}**")
-    cells = column.columns(4)
-    cells[0].metric("Cost", f"{result['cost']:,}")
-    cells[1].metric("Validation accuracy", data.number(result["valid_accuracy"]))
-    cells[2].metric("Reached target", "yes" if result["success"] else "no")
-    cells[3].metric("Wall time", f"{result['seconds'] * 1000:,.0f} ms")
+def headline(pair):
+    bp, ea = pair["bp"], pair["ea"]
+    both = bp["success"] and ea["success"]
+    ui.headline([("Backpropagation cost", f"{bp['cost']:,}"), ("EA cost", f"{ea['cost']:,}"),
+                 ("EA cost over backpropagation cost", f"{data.cost(ea['cost'] / bp['cost'])}x" if both else "not defined")])
+
+
+def curves(pair):
+    ui.show_figure(plots.accuracy_curves({NAMES[kind]: result for kind, result in pair.items()}, ui.target()))
+
+
+def details(pair, seed):
+    ui.table([{"Method": NAMES[kind], "Cost": f"{result['cost']:,}",
+               "Validation accuracy": data.number(result["best_valid_accuracy"]),
+               "Success": "yes" if result["success"] else "no",
+               "Wall time": f"{data.cost(result['seconds'] * 1000)} ms"} for kind, result in pair.items()])
+    saved = ui.guard(saved_pair, seed)
+    if saved:
+        same = all(saved[kind]["cost"] == pair[kind]["cost"] for kind in pair)
+        st.markdown(f"The costs are {'identical to' if same else 'different from'} the saved Part B runs for seed {seed}.")
+    st.caption("Wall time is approximate: one run on this computer.")
+
+
+def saved_view(seed):
+    saved = ui.guard(saved_pair, seed)
+    if saved:
+        headline(saved)
+        st.info(f"These are the saved runs for seed {seed}. Press Run both methods to repeat them live.")
+        curves(saved)
+
+
+def live_view(seed, results):
+    failed = [result for result in results if not result["ok"]]
+    if failed:
+        ui.failure(failed[0])
+        return
+    pair = dict(zip(NAMES, results))
+    headline(pair)
+    st.success(f"Live run, seed {seed}. {sentence(pair)}")
+    with st.container(horizontal=True):
+        curves(pair)
+        points = ui.guard(ui.split)
+        if points:
+            ui.show_figure(plots.boundary({NAMES[kind]: result for kind, result in pair.items()}, points))
+    with ui.more_details():
+        details(pair, seed)
 
 
 def show():
-    controls, results = st.columns([1, 4])
-    with controls:
-        st.markdown("**Same network, two methods**")
-        seed = st.number_input("Seed", 0, 29, 0, key="live_seed")
-        if ui.run_button("Run both methods", "live_run"):
-            ui.request(PANEL, int(seed), [job("bp", int(seed)), job("ea", int(seed))], TIMEOUT)
-        st.caption("Takes about a second.")
-    with results:
-        state = ui.shown(PANEL)
-        if not state:
-            st.info("Choose a seed and press Run both methods.")
-            return
-        shown_seed, (bp, ea) = state
-        if not (bp["ok"] and ea["ok"]):
-            ui.failure(bp if not bp["ok"] else ea)
-            return
-        st.markdown(f"##### Seed {shown_seed}")
-        left, right = st.columns(2)
-        metrics(left, "Backpropagation", bp)
-        metrics(right, "EA", ea)
-        st.success(sentence(bp, ea))
-        chart, boundaries = st.columns([7, 7])
-        with chart:
-            ui.show_figure(plots.accuracy_curves({"Backpropagation": bp, "EA": ea}))
-        points = ui.guard(ui.split)
-        if points:
-            with boundaries:
-                first, second = st.columns(2)
-                with first:
-                    ui.show_figure(plots.boundary(bp, points, "Backpropagation"), ui.SMALL_WIDTH)
-                with second:
-                    ui.show_figure(plots.boundary(ea, points, "EA"), ui.SMALL_WIDTH)
-        with st.expander("Details"):
-            for kind, name, result in (("bp", "Backpropagation", bp), ("ea", "EA", ea)):
-                saved = ui.guard(saved_cost, kind, shown_seed)
-                if saved is not None:
-                    same = "identical" if int(saved) == result["cost"] else "different"
-                    st.write(f"{name}: the saved Part B run for seed {shown_seed} cost {int(saved):,} ({same} to this live run).")
-            st.caption("Live runs use the tuned settings, train and validation data only, and are not saved. "
-                       "Wall time is rough: one run on this computer.")
+    ui.statement("Same network, same seed, two methods: how much does each one spend to reach the target?")
+    allowed = ui.guard(limits)
+    if not allowed:
+        return
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        seed = int(st.number_input("Seed", *allowed, key="live_seed", width=160, disabled=ui.busy()))
+        pressed = ui.run_button("Run both methods", PANEL)
+    if pressed:
+        ui.request(PANEL, seed, [job(kind, seed) for kind in NAMES], TIMEOUT)
+    state = ui.shown(PANEL)
+    if state:
+        live_view(*state)
+    else:
+        saved_view(seed)
