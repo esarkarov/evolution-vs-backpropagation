@@ -18,7 +18,7 @@ def metrics(summary, comparison):
     return [("Success, backpropagation vs EA",
              f"{data.success(bp['successes'], bp['runs'])} vs {data.success(ea['successes'], ea['runs'])}"),
             ("Expected running time, backpropagation vs EA", f"{data.cost(bp['ert'])} vs {data.cost(ea['ert'])}"),
-            ("EA cost over backpropagation cost", f"{data.cost(comparison['ert_ratio_ea_over_bp'])}x")]
+            ("EA cost over backpropagation cost", f"{data.amount(comparison['ert_ratio_ea_over_bp'])}x")]
 
 
 def results_table(summary, tests):
@@ -28,7 +28,7 @@ def results_table(summary, tests):
         rows.append({"Method": name, "Success": data.success(r["successes"], r["runs"]),
                      "Expected running time (95% interval)":
                          f"{data.cost(r['ert'])} ({data.interval(r['ert_ci_low'], r['ert_ci_high'])})",
-                     "Median cost": data.cost(r["median"]),
+                     "Median cost": data.amount(r["median"]),
                      "Median test accuracy": data.number(tests[method]["median_test_accuracy"])})
     return rows
 
@@ -41,7 +41,7 @@ def test_sentence(comparison):
 
 def timing_sentence():
     timing = {r["method"]: r for r in ui.csv("results/part_b/part_b_timing_summary.csv")}
-    times = {method: f"{data.cost(float(r['median_seconds']) * 1000)} ms" for method, r in timing.items()}
+    times = {method: f"{data.amount(float(r['median_seconds']) * 1000)} ms" for method, r in timing.items()}
     text = f"Median wall time per run: {times['bp']} for backpropagation and {times['ea']} for the EA."
     if any(r["slow_round_condition_met"] != "True" for r in timing.values()):
         text += (" Wall times are approximate because the timing benchmark was not stable enough to meet the "
@@ -65,7 +65,7 @@ def show():
     st.markdown(test_sentence(comparison))
     with ui.more_details():
         st.markdown(f"The cost ratio has a 95% interval of "
-                    f"{data.interval(comparison['ert_ratio_ci_low'], comparison['ert_ratio_ci_high'])}.")
+                    f"{data.interval(comparison['ert_ratio_ci_low'], comparison['ert_ratio_ci_high'], data.amount)}.")
         text = ui.guard(timing_sentence)
         if text:
             st.markdown(text)

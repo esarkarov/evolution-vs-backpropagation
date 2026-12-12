@@ -48,7 +48,7 @@ def control_movement():
         for config, name in CONTROLS.items():
             found = data.find(movement_rows(), config=config, group=group)
             unchanged = found["seeds_exactly_unchanged"] == found["runs"]
-            row[name] = "0, never changes" if unchanged else data.cost(found["median_l2"])
+            row[name] = "0, never changes" if unchanged else data.amount(found["median_l2"])
         table.append(row)
     return table
 

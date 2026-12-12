@@ -63,13 +63,18 @@ class AppTests(unittest.TestCase):
     def test_numbers_match_the_saved_files(self):
         at = new_app()
         values = [m.value for m in at.metric]
-        for expected in ("364x", "17.2 vs 6,263", "0/20", "13/20", "20/20"):
+        for expected in ("364x", "17.2 vs 6,262.8", "0/20", "13/20", "20/20"):
             self.assertIn(expected, values)
         shown = " ".join(m.value for m in at.markdown)
         self.assertIn("2.44e-10", shown)
         tables = " ".join(t.value.to_string() for t in at.table)
         self.assertIn("13/20 (41 to 85%)", tables)
         self.assertIn("init_params", tables)
+        for expected in ("17.2 (15.0 to 19.5)", "6,262.8 (3,398.4 to 10,696.1)", "306,708.0", "127,399.1", "32,149.2",
+                         "17.4", "3,693.8"):
+            self.assertIn(expected, tables)
+        medians = [row for t in at.table if "Median cost" in t.value for row in t.value["Median cost"]]
+        self.assertEqual(medians, ["16.5", "3,656"])
         for absent in ("`", "19.0", "4,115"):
             self.assertNotIn(absent, tables)
 

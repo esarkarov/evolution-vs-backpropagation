@@ -30,7 +30,7 @@ def sentence(pair):
     bp, ea = pair["bp"], pair["ea"]
     if bp["success"] and ea["success"]:
         return (f"Backpropagation reached the target at cost {bp['cost']:,}; the EA needed {ea['cost']:,}, "
-                f"{data.cost(ea['cost'] / bp['cost'])} times as much.")
+                f"{data.amount(ea['cost'] / bp['cost'])} times as much.")
     return " ".join(f"{NAMES[kind]} {'reached the target' if result['success'] else 'stopped without reaching the target'} "
                     f"at cost {result['cost']:,}." for kind, result in pair.items())
 
@@ -39,7 +39,7 @@ def headline(pair):
     bp, ea = pair["bp"], pair["ea"]
     both = bp["success"] and ea["success"]
     ui.headline([("Backpropagation cost", f"{bp['cost']:,}"), ("EA cost", f"{ea['cost']:,}"),
-                 ("EA cost over backpropagation cost", f"{data.cost(ea['cost'] / bp['cost'])}x" if both else "not defined")])
+                 ("EA cost over backpropagation cost", f"{data.amount(ea['cost'] / bp['cost'])}x" if both else "not defined")])
 
 
 def curves(pair):
@@ -50,7 +50,7 @@ def details(pair, seed):
     ui.table([{"Method": NAMES[kind], "Cost": f"{result['cost']:,}",
                "Validation accuracy": data.number(result["best_valid_accuracy"]),
                "Success": "yes" if result["success"] else "no",
-               "Wall time": f"{data.cost(result['seconds'] * 1000)} ms"} for kind, result in pair.items()])
+               "Wall time": f"{data.amount(result['seconds'] * 1000)} ms"} for kind, result in pair.items()])
     saved = ui.guard(saved_pair, seed)
     if saved:
         same = all(saved[kind]["cost"] == pair[kind]["cost"] for kind in pair)

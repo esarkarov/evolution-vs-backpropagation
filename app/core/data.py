@@ -55,11 +55,16 @@ def cost(text):
         value = float(text)
     except ValueError:
         return text
+    return f"{value:,.1f}"
+
+
+def amount(text):
+    value = float(text)
     return f"{value:,.0f}" if abs(value) >= 100 else f"{value:.1f}"
 
 
-def interval(low, high):
-    return f"{cost(low)} to {cost(high)}"
+def interval(low, high, style=cost):
+    return f"{style(low)} to {style(high)}"
 
 
 def success(successes, runs, low=None, high=None):

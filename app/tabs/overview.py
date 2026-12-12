@@ -36,7 +36,7 @@ def headline():
     part_d = {r["entry"]: r for r in ui.csv("results/part_d/part_d_summary.csv")}
     single, big = part_c["bp"], part_c["ea1000"]
     step_bp, step_ea = part_d["bp_step"], part_d["ea_step"]
-    return [("Part B: EA cost over backpropagation cost", f"{data.cost(ratio)}x",
+    return [("Part B: EA cost over backpropagation cost", f"{data.amount(ratio)}x",
              "Both methods reach the target in every run, but the EA spends far more."),
             ("Part C: success, backpropagation vs large EA",
              f"{data.success(single['successes'], single['units'])} vs {data.success(big['successes'], big['units'])}",
