@@ -1,21 +1,19 @@
 # NEECAI Technical Proposal: Evolution vs Backpropagation
 
-Dec 3, 2026 · @Elvin
-
 ## 1. Requirements and constraints
 
 The task is a controlled comparison: same data, network, targets and accuracy, with only the weight search differing. Nothing proposed here has been run as an experiment yet.
 
-| Requirement | Detail | Pitfall |
-| --- | --- | --- |
-| NumPy only | SciPy allowed only for Part B statistics | Pulling in plotting or ML helpers inside the algorithm files; keep Matplotlib in experiment scripts and confirm it is acceptable |
-| Shared functions unchanged | `targets`, `forward`, `accuracy`, `fitness`, `rmse` | Replacing `fitness` with a vectorized population version |
-| Interfaces | `train(seed)` and `run_ea(seed)` return a model and a 3-column history | Extra arguments need defaults equal to the final settings |
-| Cost | 1 per training-set fitness call; 3 per backprop epoch | Uncounted initial population; comparing generations to epochs |
-| Data use | Train to optimize, validation to stop and select, test once at the end | Tuning after seeing test results |
-| Target | Validation accuracy ≥ 0.99 (198 of 200) | Accuracy needs both output signs correct, so it is not an argmax |
-| Seeds | 30 per method (B, C), 20 (D), all via `default_rng(seed)` | Global `np.random`, or a generator created at import |
-| Deliverables | Zip with code and a PDF of at most 6 pages plus appendix, due December 15 | Figures that no script regenerates |
+| Requirement                | Detail                                                                    | Pitfall                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| NumPy only                 | SciPy allowed only for Part B statistics                                  | Pulling in plotting or ML helpers inside the algorithm files; keep Matplotlib in experiment scripts and confirm it is acceptable |
+| Shared functions unchanged | `targets`, `forward`, `accuracy`, `fitness`, `rmse`                       | Replacing `fitness` with a vectorized population version                                                                         |
+| Interfaces                 | `train(seed)` and `run_ea(seed)` return a model and a 3-column history    | Extra arguments need defaults equal to the final settings                                                                        |
+| Cost                       | 1 per training-set fitness call; 3 per backprop epoch                     | Uncounted initial population; comparing generations to epochs                                                                    |
+| Data use                   | Train to optimize, validation to stop and select, test once at the end    | Tuning after seeing test results                                                                                                 |
+| Target                     | Validation accuracy ≥ 0.99 (198 of 200)                                   | Accuracy needs both output signs correct, so it is not an argmax                                                                 |
+| Seeds                      | 30 per method (B, C), 20 (D), all via `default_rng(seed)`                 | Global `np.random`, or a generator created at import                                                                             |
+| Deliverables               | Zip with code and a PDF of at most 6 pages plus appendix, due December 15 | Figures that no script regenerates                                                                                               |
 
 Facts checked in the supplied files:
 
@@ -46,13 +44,13 @@ Train with shuffled mini-batches and momentum. Keep a copy of the best network b
 
 The strongest distinction is testing stated hypotheses about why each method behaves as it does. A more elaborate optimizer adds much less. All five ideas are optional.
 
-| Idea | Effort | Value | Priority |
-| --- | --- | --- | --- |
-| D1. Anatomy of the stuck solution (Part C) | Low | High | Do |
-| D2. Frozen-feature control (Part D) | Low | High | Do |
-| D3. Neuron-aware crossover ablation | Medium | High, neuro-evolution specific | Do after baseline |
-| D4. Statistical rigor beyond the minimum | Low | Medium to high | Do |
-| D5. Diversity and step-size tracking | Low to medium | Medium | If time allows |
+| Idea                                       | Effort        | Value                          | Priority          |
+| ------------------------------------------ | ------------- | ------------------------------ | ----------------- |
+| D1. Anatomy of the stuck solution (Part C) | Low           | High                           | Do                |
+| D2. Frozen-feature control (Part D)        | Low           | High                           | Do                |
+| D3. Neuron-aware crossover ablation        | Medium        | High, neuro-evolution specific | Do after baseline |
+| D4. Statistical rigor beyond the minimum   | Low           | Medium to high                 | Do                |
+| D5. Diversity and step-size tracking       | Low to medium | Medium                         | If time allows    |
 
 ### D1. Anatomy of the stuck solution
 
@@ -94,22 +92,22 @@ The strongest distinction is testing stated hypotheses about why each method beh
 
 These are untuned starting values. The final ones come from a logged search on tuning seeds.
 
-| Backprop setting | Start | Search | Reason |
-| --- | --- | --- | --- |
-| Batch size | 32 | 16, 32, 600 | Many updates per counted epoch; noise may help leave flat regions |
-| Learning rate | 0.1 | 0.03, 0.1, 0.3 | The mean loss over all entries keeps gradients small |
-| Momentum | 0.9 | 0, 0.9 | Damps oscillation and speeds progress on plateaus |
-| Schedule | Constant | Add decay only if curves oscillate | One less thing to justify |
-| Initialization | `init_params` | Fixed | Keeps the supplied design |
+| Backprop setting | Start         | Search                             | Reason                                                            |
+| ---------------- | ------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| Batch size       | 32            | 16, 32, 600                        | Many updates per counted epoch; noise may help leave flat regions |
+| Learning rate    | 0.1           | 0.03, 0.1, 0.3                     | The mean loss over all entries keeps gradients small              |
+| Momentum         | 0.9           | 0, 0.9                             | Damps oscillation and speeds progress on plateaus                 |
+| Schedule         | Constant      | Add decay only if curves oscillate | One less thing to justify                                         |
+| Initialization   | `init_params` | Fixed                              | Keeps the supplied design                                         |
 
-| EA setting | Start | Search | Reason |
-| --- | --- | --- | --- |
-| Population | 50 | 30, 50, 100 | Enough generations within budget |
-| Initialization | Normal(0, 1) per gene | Scale 0.5, 1, 2 | Covers near-linear to saturated units |
-| Selection | Tournament of 3 | 2, 3, 5 | Rank-based, with adjustable pressure |
-| Crossover | BLX-0.5, probability 0.7 | 0, 0.7; D3 variant | Real-coded, can explore outside the parents |
-| Mutation | Gaussian on all genes, one self-adaptive step size per individual (start 0.3) | Start 0.1, 0.3, 1; small lower bound | Step size shrinks as the search needs it |
-| Replacement | Generational, 2 elites with cached fitness | 1, 2 | Never loses the best; elites cost nothing again |
+| EA setting     | Start                                                                         | Search                               | Reason                                          |
+| -------------- | ----------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| Population     | 50                                                                            | 30, 50, 100                          | Enough generations within budget                |
+| Initialization | Normal(0, 1) per gene                                                         | Scale 0.5, 1, 2                      | Covers near-linear to saturated units           |
+| Selection      | Tournament of 3                                                               | 2, 3, 5                              | Rank-based, with adjustable pressure            |
+| Crossover      | BLX-0.5, probability 0.7                                                      | 0, 0.7; D3 variant                   | Real-coded, can explore outside the parents     |
+| Mutation       | Gaussian on all genes, one self-adaptive step size per individual (start 0.3) | Start 0.1, 0.3, 1; small lower bound | Step size shrinks as the search needs it        |
+| Replacement    | Generational, 2 elites with cached fitness                                    | 1, 2                                 | Never loses the best; elites cost nothing again |
 
 **Stopping rule, both methods.** Stop at the first of: validation target reached; 150,000 cost units; or 30,000 units without progress. Progress means higher best validation accuracy, or best train RMSE lower by more than 0.0001.
 
@@ -119,12 +117,12 @@ The common budget equals 50,000 backprop epochs or about 3,000 generations at po
 
 Write down hypotheses and settings before the final seeds, then report whether each held.
 
-| Part | Mandatory | Optional addition | Hypothesis to test |
-| --- | --- | --- | --- |
-| A | Both methods, checker passes | Logged tuning on seeds 100+ | None; this is correctness |
-| B | Seeds 0–29, success rate, median, IQR, ERT, ECDF, Mann–Whitney, A₁₂, boundaries, test median and minimum, wall time | D4; D3 ablation reported separately | Backprop reaches the target more cheaply on H=4 |
-| C | 30 seeds each, stuck run, 10-seed restarts, 3 population sizes (30, 200, 1000), ERT | D1; D5 | A larger population raises success but not necessarily lowers ERT |
-| D | Step copies, true derivative, 20 seeds, validation and test accuracy | D2; straight-through estimator (bonus) | Only output weights move under true-gradient backprop; EA changes all weights |
+| Part | Mandatory                                                                                                           | Optional addition                      | Hypothesis to test                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| A    | Both methods, checker passes                                                                                        | Logged tuning on seeds 100+            | None; this is correctness                                                     |
+| B    | Seeds 0–29, success rate, median, IQR, ERT, ECDF, Mann–Whitney, A₁₂, boundaries, test median and minimum, wall time | D4; D3 ablation reported separately    | Backprop reaches the target more cheaply on H=4                               |
+| C    | 30 seeds each, stuck run, 10-seed restarts, 3 population sizes (30, 200, 1000), ERT                                 | D1; D5                                 | A larger population raises success but not necessarily lowers ERT             |
+| D    | Step copies, true derivative, 20 seeds, validation and test accuracy                                                | D2; straight-through estimator (bonus) | Only output weights move under true-gradient backprop; EA changes all weights |
 
 Protocol decisions:
 
@@ -157,20 +155,20 @@ Each saved run holds its seed, settings, history, final weights and wall time. T
 
 The likeliest damage comes from the statistics and the protocol, not the algorithms.
 
-| Risk | Effect | Prevention |
-| --- | --- | --- |
-| `np.percentile` with infinite costs returns `nan` in some cases (confirmed) | Broken median or IQR | Use a rank-based quantile, report "not reached" |
-| Every run of both methods fails | Mann–Whitney variance is 0, division by zero | Report success rates only for that case |
-| ERT charges successful runs their full history | Wrong ERT | Successes: cost to target; failures: all cost spent |
-| No successes | ERT undefined | Report as infinite, with total cost spent |
-| ECDF normalized by successes only | Hides failures | Divide by all runs |
-| Gradient factor or transpose error | Silent slow learning | Finite-difference check at H=4 and H=2 |
-| History column 2 is current, not kept, accuracy | Wrong interface | Log the kept model's accuracy |
-| Validation used to select and to measure success | Optimistic success | State it; use test only as the final check |
-| Stall in Part C treated as a bug | Grade deduction | Explain it with D1 |
-| Optional variant replaces the main EA after final seeds | Selection bias | Freeze the main EA; report ablations as extra |
-| p-value read as effect size | Grade deduction | Report p and A₁₂ separately; check A₁₂ = 1 − U/(n₁n₂) |
-| Too many extensions for the page limit | Weak core report, missed deadline | Drop D5 first, then D3 |
+| Risk                                                                        | Effect                                       | Prevention                                            |
+| --------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| `np.percentile` with infinite costs returns `nan` in some cases (confirmed) | Broken median or IQR                         | Use a rank-based quantile, report "not reached"       |
+| Every run of both methods fails                                             | Mann–Whitney variance is 0, division by zero | Report success rates only for that case               |
+| ERT charges successful runs their full history                              | Wrong ERT                                    | Successes: cost to target; failures: all cost spent   |
+| No successes                                                                | ERT undefined                                | Report as infinite, with total cost spent             |
+| ECDF normalized by successes only                                           | Hides failures                               | Divide by all runs                                    |
+| Gradient factor or transpose error                                          | Silent slow learning                         | Finite-difference check at H=4 and H=2                |
+| History column 2 is current, not kept, accuracy                             | Wrong interface                              | Log the kept model's accuracy                         |
+| Validation used to select and to measure success                            | Optimistic success                           | State it; use test only as the final check            |
+| Stall in Part C treated as a bug                                            | Grade deduction                              | Explain it with D1                                    |
+| Optional variant replaces the main EA after final seeds                     | Selection bias                               | Freeze the main EA; report ablations as extra         |
+| p-value read as effect size                                                 | Grade deduction                              | Report p and A₁₂ separately; check A₁₂ = 1 − U/(n₁n₂) |
+| Too many extensions for the page limit                                      | Weak core report, missed deadline            | Drop D5 first, then D3                                |
 
 ## 8. Recommendation
 
@@ -178,14 +176,14 @@ Build a modest baseline, then make the project distinctive through D1, D2 and D4
 
 Other groups may reach similar ideas with similar tools. Your own tuning log, hypotheses (including failed ones) and interpretation will set the work apart. Check the course policy on AI assistance, and make sure each member can defend every choice.
 
-| Phase | Dates | Exit condition |
-| --- | --- | --- |
-| Baseline | Dec 4–5 | Checker passes both files |
-| Tuning, then freeze | Dec 6 | Settings and budget written down |
-| Parts B and C | Dec 7–9 | Results saved; D1 done |
-| Part D | Dec 10 | D2 and bonus done |
-| D3, if on schedule | Dec 11 | Otherwise skip |
-| Report and submission | Dec 12–14 | Clean rerun from the README |
+| Phase                 | Dates     | Exit condition                   |
+| --------------------- | --------- | -------------------------------- |
+| Baseline              | Dec 4–5   | Checker passes both files        |
+| Tuning, then freeze   | Dec 6     | Settings and budget written down |
+| Parts B and C         | Dec 7–9   | Results saved; D1 done           |
+| Part D                | Dec 10    | D2 and bonus done                |
+| D3, if on schedule    | Dec 11    | Otherwise skip                   |
+| Report and submission | Dec 12–14 | Clean rerun from the README      |
 
 Lecture material to consult before writing justifications (I have not seen it):
 
