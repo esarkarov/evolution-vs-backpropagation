@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from app import ui  # noqa: E402
 from app.core import data, plots, runner  # noqa: E402
 
-TABS = ["Overview", "Live comparison", "Part B", "Part C (2-2-2)", "Part D (step neurons)"]
+TABS = ["Overview", "Live comparison", "Part B", "Part C (2-2-2)", "Part D (step neurons)", "Conclusion"]
 MAX_DISPLAY_HEIGHT = 420
 
 
@@ -53,7 +53,8 @@ class AppTests(unittest.TestCase):
         at.button(key="live_run").click().run()
         for tab in at.tabs:
             labels = [e.label for e in tab.expander]
-            expected = ["More details"] + (["Where do these numbers come from?"] if tab.label == "Overview" else [])
+            expected = {"Overview": ["More details", "Where do these numbers come from?"], "Conclusion": []}.get(
+                tab.label, ["More details"])
             self.assertEqual(labels, expected, tab.label)
             for expander in tab.expander:
                 self.assertEqual(len(expander.expander), 0, tab.label)
@@ -77,6 +78,58 @@ class AppTests(unittest.TestCase):
         self.assertEqual(medians, ["16.5", "3,656"])
         for absent in ("`", "19.0", "4,115"):
             self.assertNotIn(absent, tables)
+
+    def test_conclusion_numbers_match_the_saved_files(self):
+        tanh = {r["method"]: r for r in data.read_csv("results/part_b/part_b_summary.csv")}
+        ratio = float(data.read_csv("results/part_b/part_b_comparison.csv")[0]["ert_ratio_ea_over_bp"])
+        small = {r["entry"]: r for r in data.read_csv("results/part_c/part_c_summary.csv")}
+        step = {r["entry"]: r for r in data.read_csv("results/part_d/part_d_summary.csv")}
+        share = lambda r: f"{r['successes']}/{r.get('units') or r['runs']}"
+        cost = lambda r: f"{float(r['ert']):,.1f}"
+        times = f"{ratio:,.0f}"
+        runs, small_runs, step_runs = tanh["bp"]["runs"], small["bp"]["units"], step["ea_step"]["runs"]
+        restarts, population = small["restart_all"]["seeds"].split()[-1], small["ea1000"]["label"].split()[-1]
+        good_bp, good_ea = step["bp_step"]["successes"], step["ea_step"]["successes"]
+        at = new_app()
+        tab = next(t for t in at.tabs if t.label == "Conclusion")
+        self.assertEqual((len(tab.table), len(tab.expander), len(tab.metric), len(tab.get("image"))), (1, 0, 0, 0))
+        rows = tab.table[0].value
+        self.assertEqual(list(rows.columns), ["Case", "Backpropagation", "Evolutionary algorithm", "Reading"])
+        self.assertEqual(rows.values.tolist(), [
+            [f"Standard network (Part B, {runs} seeds)",
+             f"{share(tanh['bp'])}, expected running time {cost(tanh['bp'])}",
+             f"{share(tanh['ea'])}, expected running time {cost(tanh['ea'])}",
+             f"Backpropagation is {times} times cheaper."],
+            [f"Harder 2-2-2 network (Part C, {small_runs} seeds)",
+             f"Single run: {share(small['bp'])}. With {restarts} restarts: {share(small['restart_all'])}, expected "
+             f"running time {cost(small['restart_all'])} if all {restarts} run, {cost(small['restart_first'])} if "
+             "stopped at first success",
+             f"Population {population}: {share(small['ea1000'])}, expected running time {cost(small['ea1000'])}",
+             "Which is cheaper depends on how restart cost is counted."],
+            [f"Step neurons (Part D, {step_runs} seeds)", share(step["bp_step"]),
+             f"{share(step['ea_step'])}, expected running time {cost(step['ea_step'])}",
+             "Only the evolutionary algorithm can train the hidden layer."]])
+        self.assertEqual([m.value for m in tab.markdown], [
+            "##### When would we choose evolution over backpropagation, and at what cost?",
+            "**What we measured**",
+            "Choose backpropagation when the gradient is cheap and reliable: on the standard network it was "
+            f"{times} times cheaper and equally accurate.",
+            "Consider evolution when there is no usable gradient: with step neurons backpropagation succeeded "
+            f"{good_bp} times in {step_runs} and the evolutionary algorithm {good_ea} times in {step_runs}.",
+            f"The cost: far more computing ({times} times on the standard network) and no guarantee of success "
+            f"({good_ea} out of {step_runs}). On the harder network, backpropagation with restarts reached "
+            f"{small['restart_all']['successes']} out of {small['restart_all']['units']}, so evolution is not always "
+            "the only option.",
+            f"Limits: one small network on one dataset, {runs} seeds per method ({step_runs} in Part D)."])
+
+    def test_figures_can_fill_the_screen(self):
+        at = new_app()
+        at.button(key="live_run").click().run()
+        self.assertEqual(len(at.get("image")), 7)
+        source = (APP / "ui.py").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"st\.image\((.*)\)", source), ['png, width="stretch"'])
+        for path in (APP / "tabs").glob("*.py"):
+            self.assertNotIn("st.image", path.read_text(encoding="utf-8"), path.name)
 
     def test_seed_box_only_for_choose_a_seed(self):
         at = new_app()

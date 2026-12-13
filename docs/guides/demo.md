@@ -25,6 +25,9 @@ The theme follows the system setting. To change it, open the menu at the top rig
 | Part B | Success, ERT with interval, median cost and test accuracy in one table; the cost distribution; the Mann-Whitney and A12 result in plain words. Wall times and the median-network boundaries are in the details. |
 | Part C (2-2-2) | The results table, the saved stuck run, and a live panel: solved example (seed 13), stuck example (seed 0) or a chosen seed, with one Run button. Hypotheses, the loss-barrier note and the cost distribution are in the details. |
 | Part D (step neurons) | Why backpropagation cannot change the hidden layer, the two main results, how far each weight group moves, and a live step-EA panel (succeeding example seed 0, failing example seed 1, or a chosen seed). Controls, the straight-through bonus, test accuracy and the gradient check are in the details. |
+| Conclusion | When we would choose evolution over backpropagation and at what cost: one table with the measured results of Parts B, C and D, and four short statements. |
+
+Hover over a figure and press Fullscreen to enlarge it to the whole window; press Esc to return.
 
 Every result is read from saved files under `results/`, and the methods table from [methods.md](../reference/methods.md); a missing file gives a message naming it. Number-to-script map: [traceability.md](../reference/traceability.md).
 

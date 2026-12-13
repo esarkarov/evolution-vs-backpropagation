@@ -68,9 +68,14 @@ def table(rows):
     st.table(rows, hide_index=True, width="content")
 
 
+def show_png(png, width=FIGURE_WIDTH):
+    with st.container(width=width):
+        st.image(png, width="stretch")
+
+
 def show_figure(figure):
     width = round(figure.get_size_inches()[0] * PIXELS_PER_INCH)
-    st.image(plots.to_png(figure), width=width)
+    show_png(plots.to_png(figure), width)
 
 
 @st.cache_data
@@ -79,7 +84,7 @@ def static_png(name, *arguments):
 
 
 def show_static(name, *arguments):
-    st.image(static_png(name, *arguments), width=FIGURE_WIDTH)
+    show_png(static_png(name, *arguments))
 
 
 @st.cache_data
@@ -90,7 +95,7 @@ def padded_png(path):
 def saved_image(relative):
     source = data.path(relative)
     if source.exists():
-        st.image(padded_png(str(source)), width=FIGURE_WIDTH)
+        show_png(padded_png(str(source)))
     else:
         st.warning(f"A saved figure is missing: {source}")
 

@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-MAX_WIDTH, MAX_HEIGHT, DPI = 6.5, 3.8, 150
+MAX_WIDTH, MAX_HEIGHT, DPI = 6.5, 3.8, 300
 BACKPROP, EA = "#1f77b4", "#d95f02"
 LIGHT_EA, DARK_EA = "#fdae6b", "#8c3b00"
 CLASSES = ("#00b894", "#6a4ce2")
