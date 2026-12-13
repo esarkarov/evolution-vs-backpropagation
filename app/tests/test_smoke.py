@@ -120,7 +120,8 @@ class AppTests(unittest.TestCase):
             f"({good_ea} out of {step_runs}). On the harder network, backpropagation with restarts reached "
             f"{small['restart_all']['successes']} out of {small['restart_all']['units']}, so evolution is not always "
             "the only option.",
-            f"Limits: one small network on one dataset, {runs} seeds per method ({step_runs} in Part D)."])
+            f"Limits: two small networks (2-4-2 and 2-2-2) on one dataset, {runs} seeds per method "
+            f"({step_runs} in Part D)."])
 
     def test_figures_can_fill_the_screen(self):
         at = new_app()

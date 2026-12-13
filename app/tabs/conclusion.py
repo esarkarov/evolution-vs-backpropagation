@@ -59,7 +59,8 @@ def statements(n):
         f"The cost: far more computing ({n['ratio']} times on the standard network) and no guarantee of success "
         f"({n['step_ea_successes']} out of {n['step_runs']}). On the harder network, backpropagation with restarts "
         f"reached {n['restart_successes']} out of {n['restart_units']}, so evolution is not always the only option.",
-        f"Limits: one small network on one dataset, {n['runs']} seeds per method ({n['step_runs']} in Part D).",
+        f"Limits: two small networks (2-4-2 and 2-2-2) on one dataset, {n['runs']} seeds per method "
+        f"({n['step_runs']} in Part D).",
     ]
 
 

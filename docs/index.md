@@ -5,12 +5,11 @@ Map of the documentation and of the repository layout. Run every command from th
 | Path | Content |
 | --- | --- |
 | [../README.md](../README.md) | Front page: status, quick start, key results, rules, use of AI tools. |
-| [guides/](guides/reproducing.md) | `reproducing.md` (all commands), `demo.md` (Streamlit app), `submission_checklist.md`. |
+| [guides/](guides/reproducing.md) | `reproducing.md` (all commands), `demo.md` (Streamlit app). |
 | [reference/](reference/results.md) | `methods.md`, `results.md`, `traceability.md` (number to script and file), `decisions.md`, `glossary.md`. |
 | [protocols/](protocols/tuning.md) | Protocols written before the runs, with dated addenda: `tuning.md`, `part_b.md`, `part_c.md`, `part_d.md`. |
 | [planning/](planning/proposal.md) | `proposal.md` (strategy), `implementation_plan.md` (stages, status). |
 | [assignment/](assignment/NEECAI_final_project.pdf) | The assignment PDF and the original starter files. |
-| [archive/migration_map.md](archive/migration_map.md) | Old and new path of every moved file. |
 | `project_mlp.py`, `project_ea.py`, `check_solution.py`, `moons_splits.npz` | Frozen Part A files. |
 | `project_mlp_step.py`, `project_ea_step.py` | Part D copies with a step in the hidden layer. |
 | `experiments/` | `common.py` and the scripts of `tuning/`, `part_b/`, `part_c/`, `part_d/`, run as `python -m experiments.<part>.<script>`. |

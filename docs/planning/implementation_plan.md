@@ -29,7 +29,7 @@ Related documents: `docs/assignment/NEECAI_final_project.pdf` (official, highest
 - Every reported number and figure comes from a script in `experiments/`.
 - Run `python check_solution.py` after any change to the project files.
 - Commit after each stage.
-- Layout: protocols in `docs/protocols/`, scripts in `experiments/<part>/` run from the project folder with `python -m experiments.<part>.<script>`, results in `results/<part>/` and figures in `figures/<part>/`. See `docs/index.md`; old paths are in `docs/archive/migration_map.md`.
+- Layout: protocols in `docs/protocols/`, scripts in `experiments/<part>/` run from the project folder with `python -m experiments.<part>.<script>`, results in `results/<part>/` and figures in `figures/<part>/`. See `docs/index.md`.
 
 ## Stage 0: Repository setup
 
