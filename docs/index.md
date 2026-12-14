@@ -14,7 +14,7 @@ Map of the documentation and of the repository layout. Run every command from th
 | `project_mlp_step.py`, `project_ea_step.py` | Part D copies with a step in the hidden layer. |
 | `experiments/` | `common.py` and the scripts of `tuning/`, `part_b/`, `part_c/`, `part_d/`, run as `python -m experiments.<part>.<script>`. |
 | `results/<part>/`, `figures/<part>/` | Logs, summaries, reports and figures written by the scripts; `runs/` holds saved runs, `pilot/` and `ste_tuning/` the Part C/D extras. |
-| `app/` | Streamlit demo: `app.py`, `ui.py`, `core/`, `tabs/`, `tests/`. |
+| `app/` | Streamlit demo: `app.py`, `ui.py`, `core/`, `tabs/`, `tests/`. Hosted demo: https://evolution-vs-backpropagation-8k8f8kyxq8gulhtu7ctwqm.streamlit.app/ |
 | [../report/](../report/README.md) | The final report PDF (6 pages plus appendix). |
 | `requirements.txt` | numpy, scipy, matplotlib, streamlit. |
 

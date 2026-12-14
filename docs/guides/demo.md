@@ -16,6 +16,12 @@ Add `--server.headless true` to skip opening a browser. Run from the project fol
 
 The theme follows the system setting. To change it, open the menu at the top right and choose System, Light or Dark. Figures keep a white background in both themes.
 
+## Hosted demo
+
+https://evolution-vs-backpropagation-8k8f8kyxq8gulhtu7ctwqm.streamlit.app/
+
+The hosted app is the same code, deployed from the `main` branch (main file `app/app.py`). Live runs on the hosted version can be slower than on a local computer, so the stuck Part C seed takes longer; cost values should match the saved results, and if a live cost ever differs slightly, the saved results in `results/` are the reference.
+
 ## Tabs
 
 | Tab | What it shows |

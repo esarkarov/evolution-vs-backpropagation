@@ -14,7 +14,7 @@ We train the same small 2-H-2 tanh network on `make_moons` in two ways, with bac
 | C | Harder 2-2-2 network | Experiments done |
 | D | Step neurons in the hidden layer (2-4-2) | Experiments done |
 | Report | PDF, at most 6 pages plus appendix | In progress |
-| Demo | Presentation of the project | App built; video not recorded |
+| Demo | Presentation of the project | Built, tested and hosted; the recorded video is not part of the repository |
 
 ## Quick start
 
@@ -60,6 +60,8 @@ ERT is the expected running time in cost units. All tables, intervals, hypothese
 ```bat
 streamlit run app/app.py --browser.gatherUsageStats false
 ```
+
+Hosted demo (Streamlit Community Cloud): https://evolution-vs-backpropagation-8k8f8kyxq8gulhtu7ctwqm.streamlit.app/
 
 ## Rules we follow
 
